@@ -16,6 +16,7 @@
 */
 
 #include "twinkle_config.h"
+#include "themeicon.h"
 
 #include <QPixmap>
 #include <QComboBox>
@@ -75,15 +76,8 @@ void SysSettingsForm::languageChange()
 void SysSettingsForm::init()
 {
 	// Set toolbutton icons for disabled options.
-	QIcon i;
-    i = openRingtoneToolButton->icon();
-    i.addPixmap(QPixmap(":/icons/images/fileopen-disabled.png"),
-            QIcon::Disabled);
-    openRingtoneToolButton->setIcon(i);
-    i = openRingbackToolButton->icon();
-    i.addPixmap(QPixmap(":/icons/images/fileopen-disabled.png"),
-            QIcon::Disabled);
-    openRingbackToolButton->setIcon(i);
+	setDisabledIcon(openRingtoneToolButton, "fileopen-disabled.png");
+	setDisabledIcon(openRingbackToolButton, "fileopen-disabled.png");
 	
 	QRegularExpression rxNumber("[0-9]+");
 	maxUdpSizeLineEdit->setValidator(new QRegularExpressionValidator(rxNumber, this));
@@ -306,7 +300,7 @@ void SysSettingsForm::populate()
         QListWidgetItem* item = new QListWidgetItem(profile, profileListView);
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
         item->setCheckState(Qt::Unchecked);
-        item->setData(Qt::DecorationRole, QPixmap(":/icons/images/penguin-small.png"));
+        item->setData(Qt::DecorationRole, themeIcon("user-identity", "penguin-small.png"));
 		
 		list<string> l = sys_config->get_start_user_profiles();
         if (std::find(l.begin(), l.end(), profile.toStdString()) != l.end())

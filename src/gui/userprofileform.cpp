@@ -200,12 +200,9 @@ void UserProfileForm::init()
 #endif
 	
 	// Set toolbutton icons for disabled options.
-	QIcon i;
-    i = openRingtoneToolButton->icon();
-    i.addPixmap(QPixmap(":/icons/images/fileopen-disabled.png"), QIcon::Disabled);
-    openRingtoneToolButton->setIcon(i);
-    openRingbackToolButton->setIcon(i);
-    openIncomingCallScriptToolButton->setIcon(i);
+	setDisabledIcon(openRingtoneToolButton, "fileopen-disabled.png");
+	setDisabledIcon(openRingbackToolButton, "fileopen-disabled.png");
+	setDisabledIcon(openIncomingCallScriptToolButton, "fileopen-disabled.png");
 }
 
 void UserProfileForm::showCategory( int index )

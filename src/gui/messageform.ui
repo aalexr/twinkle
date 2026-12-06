@@ -61,7 +61,7 @@
                       <string>F10</string>
                     </property>
                     <property name="icon">
-                      <iconset>:/icons/images/kontact_contacts.png</iconset>
+                      <iconset theme="x-office-address-book">:/icons/images/kontact_contacts.png</iconset>
                     </property>
                     <property name="toolTip" stdset="0">
                       <string>Address book</string>
@@ -144,7 +144,7 @@
     </widget>
     <action name="sendFileAction">
       <property name="icon">
-        <iconset>:/icons/images/attach.png</iconset>
+        <iconset theme="mail-attachment">:/icons/images/attach.png</iconset>
       </property>
       <property name="iconText">
         <string>Send file...</string>
@@ -157,11 +157,11 @@
   <layoutdefault spacing="6" margin="11"/>
   <includes>
     <include location="local">ui_getaddressform.h</include>
-    <include location="local">qstring.h</include>
+    <include location="global">QString</include>
     <include location="local">user.h</include>
     <include location="local">im/msg_session.h</include>
     <include location="local">phone.h</include>
-    <include location="local">qlabel.h</include>
+    <include location="global">QLabel</include>
   </includes>
   <connections>
     <connection>

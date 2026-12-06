@@ -28,7 +28,7 @@
                 <string/>
               </property>
               <property name="icon">
-                <iconset>:/icons/images/fileopen.png</iconset>
+                <iconset theme="document-open">:/icons/images/fileopen.png</iconset>
               </property>
               <property name="whatsThis" stdset="0">
                 <string>Select file to send.</string>
@@ -152,7 +152,7 @@
     <tabstop>cancelPushButton</tabstop>
   </tabstops>
   <includes>
-    <include location="local">qstring.h</include>
+    <include location="global">QString</include>
   </includes>
   <connections>
     <connection>

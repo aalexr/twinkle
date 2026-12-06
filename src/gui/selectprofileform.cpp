@@ -19,6 +19,7 @@
 
 #include <QDir>
 #include "user.h"
+#include "themeicon.h"
 #include <QStringList>
 #include <QMessageBox>
 #include "protocol.h"
@@ -359,7 +360,7 @@ void SelectProfileForm::newProfileCreated()
 {
 	// New profile created
 	// Add the new profile to the profile list box
-    QListWidgetItem* item = new QListWidgetItem(QPixmap(":/icons/images/penguin-small.png"),
+    QListWidgetItem* item = new QListWidgetItem(themeIcon("user-identity", "penguin-small.png"),
                                                 QString::fromStdString(user_config->get_profile_name()),
                                                 profileListView);
 
@@ -564,7 +565,7 @@ void SelectProfileForm::setAsDefault()
         }
         else
         {
-            item->setData(Qt::DecorationRole, QPixmap(":/icons/images/penguin-small.png"));
+            item->setData(Qt::DecorationRole, themeIcon("user-identity", "penguin-small.png"));
         }
 	}
 
@@ -684,7 +685,7 @@ void SelectProfileForm::fillProfileListView(const QStringList &profiles)
 		QString profile = *i;
 		profile.truncate(profile.length() - strlen(USER_FILE_EXT));
 
-        QListWidgetItem* item = new QListWidgetItem(QPixmap(":/icons/images/penguin-small.png"), profile, profileListView);
+        QListWidgetItem* item = new QListWidgetItem(themeIcon("user-identity", "penguin-small.png"), profile, profileListView);
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
         item->setCheckState(Qt::Unchecked);
 	}

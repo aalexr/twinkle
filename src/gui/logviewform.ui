@@ -75,7 +75,7 @@
   <tabstop>closePushButton</tabstop>
  </tabstops>
  <includes>
-  <include location="local">qfile.h</include>
+  <include location="global">QFile</include>
  </includes>
  <resources/>
  <connections>

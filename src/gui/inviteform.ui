@@ -75,7 +75,7 @@
                 <string>F10</string>
               </property>
               <property name="icon">
-                <iconset>kontact_contacts.png</iconset>
+                <iconset theme="x-office-address-book">:/icons/images/kontact_contacts.png</iconset>
               </property>
               <property name="toolTip" stdset="0">
                 <string>Address book</string>
@@ -273,7 +273,7 @@ With this option you request your SIP provider to hide your identity from the ca
     <tabstop>fromComboBox</tabstop>
   </tabstops>
   <includes>
-    <include location="local">qstring.h</include>
+    <include location="global">QString</include>
     <include location="local">sockets/url.h</include>
     <include location="local">ui_getaddressform.h</include>
     <include location="local">user.h</include>

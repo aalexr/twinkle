@@ -72,7 +72,7 @@
        <string>User</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="user-identity" resource="icons.qrc">
         <normaloff>:/icons/images/penguin.png</normaloff>:/icons/images/penguin.png</iconset>
       </property>
      </item>
@@ -81,7 +81,7 @@
        <string>SIP server</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="network-server" resource="icons.qrc">
         <normaloff>:/icons/images/package_network.png</normaloff>:/icons/images/package_network.png</iconset>
       </property>
      </item>
@@ -90,7 +90,7 @@
        <string>Voice mail</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="call-voicemail" resource="icons.qrc">
         <normaloff>:/icons/images/mwi_none.png</normaloff>:/icons/images/mwi_none.png</iconset>
       </property>
      </item>
@@ -99,7 +99,7 @@
        <string>Instant message</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="dialog-messages" resource="icons.qrc">
         <normaloff>:/icons/images/message32.png</normaloff>:/icons/images/message32.png</iconset>
       </property>
      </item>
@@ -108,7 +108,7 @@
        <string>Presence</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="user-online" resource="icons.qrc">
         <normaloff>:/icons/images/presence.png</normaloff>:/icons/images/presence.png</iconset>
       </property>
      </item>
@@ -117,7 +117,7 @@
        <string>RTP audio</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="audio-card" resource="icons.qrc">
         <normaloff>:/icons/images/kmix.png</normaloff>:/icons/images/kmix.png</iconset>
       </property>
      </item>
@@ -126,7 +126,7 @@
        <string>SIP protocol</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="code-context" resource="icons.qrc">
         <normaloff>:/icons/images/package_system.png</normaloff>:/icons/images/package_system.png</iconset>
       </property>
      </item>
@@ -135,7 +135,7 @@
        <string>Transport/NAT</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="preferences-system-network" resource="icons.qrc">
         <normaloff>:/icons/images/yast_babelfish.png</normaloff>:/icons/images/yast_babelfish.png</iconset>
       </property>
      </item>
@@ -144,7 +144,7 @@
        <string>Address format</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="phone" resource="icons.qrc">
         <normaloff>:/icons/images/yast_PhoneTTOffhook.png</normaloff>:/icons/images/yast_PhoneTTOffhook.png</iconset>
       </property>
      </item>
@@ -153,7 +153,7 @@
        <string>Timers</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="player-time" resource="icons.qrc">
         <normaloff>:/icons/images/clock.png</normaloff>:/icons/images/clock.png</iconset>
       </property>
      </item>
@@ -162,7 +162,7 @@
        <string>Ring tones</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="preferences-desktop-notification-bell" resource="icons.qrc">
         <normaloff>:/icons/images/knotify.png</normaloff>:/icons/images/knotify.png</iconset>
       </property>
      </item>
@@ -171,7 +171,7 @@
        <string>Scripts</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="application-x-shellscript" resource="icons.qrc">
         <normaloff>:/icons/images/edit.png</normaloff>:/icons/images/edit.png</iconset>
       </property>
      </item>
@@ -180,7 +180,7 @@
        <string>Security</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="security-high" resource="icons.qrc">
         <normaloff>:/icons/images/encrypted32.png</normaloff>:/icons/images/encrypted32.png</iconset>
       </property>
      </item>
@@ -990,7 +990,7 @@ If you disable this option, then the first codec from the active codecs that is 
                    <string/>
                   </property>
                   <property name="icon">
-                   <iconset resource="icons.qrc">
+                   <iconset theme="go-next" resource="icons.qrc">
                     <normaloff>:/icons/images/1rightarrow.png</normaloff>:/icons/images/1rightarrow.png</iconset>
                   </property>
                  </widget>
@@ -1004,7 +1004,7 @@ If you disable this option, then the first codec from the active codecs that is 
                    <string/>
                   </property>
                   <property name="icon">
-                   <iconset resource="icons.qrc">
+                   <iconset theme="go-previous" resource="icons.qrc">
                     <normaloff>:/icons/images/1leftarrow.png</normaloff>:/icons/images/1leftarrow.png</iconset>
                   </property>
                  </widget>
@@ -1075,7 +1075,7 @@ If you disable this option, then the first codec from the active codecs that is 
                    <string/>
                   </property>
                   <property name="icon">
-                   <iconset resource="icons.qrc">
+                   <iconset theme="go-up" resource="icons.qrc">
                     <normaloff>:/icons/images/1uparrow.png</normaloff>:/icons/images/1uparrow.png</iconset>
                   </property>
                  </widget>
@@ -1089,7 +1089,7 @@ If you disable this option, then the first codec from the active codecs that is 
                    <string/>
                   </property>
                   <property name="icon">
-                   <iconset resource="icons.qrc">
+                   <iconset theme="go-down" resource="icons.qrc">
                     <normaloff>:/icons/images/1downarrow.png</normaloff>:/icons/images/1downarrow.png</iconset>
                   </property>
                  </widget>
@@ -3403,7 +3403,7 @@ Match expression = 0[0-9]* , Replace =  9$&amp;&lt;br&gt;
                  <string/>
                 </property>
                 <property name="icon">
-                 <iconset resource="icons.qrc">
+                 <iconset theme="go-up" resource="icons.qrc">
                   <normaloff>:/icons/images/1uparrow.png</normaloff>:/icons/images/1uparrow.png</iconset>
                 </property>
                </widget>
@@ -3417,7 +3417,7 @@ Match expression = 0[0-9]* , Replace =  9$&amp;&lt;br&gt;
                  <string/>
                 </property>
                 <property name="icon">
-                 <iconset resource="icons.qrc">
+                 <iconset theme="go-down" resource="icons.qrc">
                   <normaloff>:/icons/images/1downarrow.png</normaloff>:/icons/images/1downarrow.png</iconset>
                 </property>
                </widget>
@@ -3749,7 +3749,7 @@ Match expression = 0[0-9]* , Replace =  9$&amp;&lt;br&gt;
             <string/>
            </property>
            <property name="icon">
-            <iconset resource="icons.qrc">
+            <iconset theme="document-open" resource="icons.qrc">
              <normaloff>:/icons/images/fileopen.png</normaloff>:/icons/images/fileopen.png</iconset>
            </property>
           </widget>
@@ -3766,7 +3766,7 @@ Match expression = 0[0-9]* , Replace =  9$&amp;&lt;br&gt;
             <string/>
            </property>
            <property name="icon">
-            <iconset resource="icons.qrc">
+            <iconset theme="document-open" resource="icons.qrc">
              <normaloff>:/icons/images/fileopen.png</normaloff>:/icons/images/fileopen.png</iconset>
            </property>
           </widget>
@@ -3893,7 +3893,7 @@ The values of all SIP headers of the outgoing SIP BYE request are passed in envi
             <string/>
            </property>
            <property name="icon">
-            <iconset resource="icons.qrc">
+            <iconset theme="document-open" resource="icons.qrc">
              <normaloff>:/icons/images/fileopen.png</normaloff>:/icons/images/fileopen.png</iconset>
            </property>
           </widget>
@@ -3910,7 +3910,7 @@ The values of all SIP headers of the outgoing SIP BYE request are passed in envi
             <string/>
            </property>
            <property name="icon">
-            <iconset resource="icons.qrc">
+            <iconset theme="document-open" resource="icons.qrc">
              <normaloff>:/icons/images/fileopen.png</normaloff>:/icons/images/fileopen.png</iconset>
            </property>
           </widget>
@@ -3927,7 +3927,7 @@ The values of all SIP headers of the outgoing SIP BYE request are passed in envi
             <string/>
            </property>
            <property name="icon">
-            <iconset resource="icons.qrc">
+            <iconset theme="document-open" resource="icons.qrc">
              <normaloff>:/icons/images/fileopen.png</normaloff>:/icons/images/fileopen.png</iconset>
            </property>
           </widget>
@@ -3959,7 +3959,7 @@ The values of all SIP headers of the outgoing SIP failure response are passed in
             <string/>
            </property>
            <property name="icon">
-            <iconset resource="icons.qrc">
+            <iconset theme="document-open" resource="icons.qrc">
              <normaloff>:/icons/images/fileopen.png</normaloff>:/icons/images/fileopen.png</iconset>
            </property>
           </widget>
@@ -3991,7 +3991,7 @@ The values of all SIP headers of the incoming SIP BYE request are passed in envi
             <string/>
            </property>
            <property name="icon">
-            <iconset resource="icons.qrc">
+            <iconset theme="document-open" resource="icons.qrc">
              <normaloff>:/icons/images/fileopen.png</normaloff>:/icons/images/fileopen.png</iconset>
            </property>
           </widget>
@@ -4109,7 +4109,7 @@ The values of all SIP headers of the outgoing 200 OK are passed in environment v
             <string/>
            </property>
            <property name="icon">
-            <iconset resource="icons.qrc">
+            <iconset theme="document-open" resource="icons.qrc">
              <normaloff>:/icons/images/fileopen.png</normaloff>:/icons/images/fileopen.png</iconset>
            </property>
           </widget>
@@ -4195,7 +4195,7 @@ The values of all SIP headers of the outgoing INVITE are passed in environment v
             <string/>
            </property>
            <property name="icon">
-            <iconset resource="icons.qrc">
+            <iconset theme="document-open" resource="icons.qrc">
              <normaloff>:/icons/images/fileopen.png</normaloff>:/icons/images/fileopen.png</iconset>
            </property>
           </widget>
@@ -4238,7 +4238,7 @@ The values of all SIP headers of the outgoing INVITE are passed in environment v
             <string/>
            </property>
            <property name="icon">
-            <iconset resource="icons.qrc">
+            <iconset theme="document-open" resource="icons.qrc">
              <normaloff>:/icons/images/fileopen.png</normaloff>:/icons/images/fileopen.png</iconset>
            </property>
           </widget>

@@ -16,6 +16,7 @@
 */
 
 #include "twinkle_config.h"
+#include "themeicon.h"
 
 #include <iostream>
 #include <cstdlib>
@@ -68,7 +69,11 @@
 #include "qsize.h"
 #include "qsizepolicy.h"
 #include "qstring.h"
-#include "qtextcodec.h"
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QStringDecoder>
+#else
+#include <QTextCodec>
+#endif
 #include "qtooltip.h"
 #include <QSettings>
 
@@ -91,16 +96,24 @@ QString str2html(const QString &s)
 	return result;
 }
 
+// Add a bundled image for the disabled state of an icon.  Icons from the
+// desktop's icon theme generate their own disabled state, so they are left
+// as they are.
+static QIcon withDisabledIcon(QIcon i, const QString &icon) {
+	if (!i.name().isEmpty()) return i;
+
+	QString path = icon;
+	if (!path.startsWith(':')) path.prepend(":/icons/images/");
+	i.addPixmap(QPixmap(path), QIcon::Disabled);
+	return i;
+}
+
 void setDisabledIcon(QAction *action, const QString &icon) {
-    QIcon i = action->icon();
-    i.addPixmap(QPixmap(icon), QIcon::Disabled);
-    action->setIcon(i);
+	action->setIcon(withDisabledIcon(action->icon(), icon));
 }
 
 void setDisabledIcon(QToolButton *toolButton, const QString &icon) {
-    QIcon i = toolButton->icon();
-    i.addPixmap(QPixmap(icon), QIcon::Disabled);
-    toolButton->setIcon(i);
+	toolButton->setIcon(withDisabledIcon(toolButton->icon(), icon));
 }
 
 /////////////////////////////////////////////////
@@ -1059,7 +1072,7 @@ string t_gui::select_network_intf(void) {
 			item = i->name.c_str();
 			item.append(':').append(i->get_ip_addr().c_str());
 
-            new QListWidgetItem(QPixmap(":/icons/images/kcmpci16.png"), item, sf->nicListBox);
+            new QListWidgetItem(themeIcon("network-card", "kcmpci16.png"), item, sf->nicListBox);
 		}
 		
 		sf->nicListBox->setCurrentItem(0);
@@ -1707,12 +1720,12 @@ void t_gui::do_cb_register_inprog(t_user *user_config, t_register_type register_
         // Do not report registration refreshments
         if (phone->get_is_registered(user_config)) break;
         mainWindow->statRegLabel->setPixmap(
-                QPixmap(":/icons/images/gear.png"));
+                themePixmap("system-run", "gear.png"));
         break;
     case REG_DEREGISTER:
     case REG_DEREGISTER_ALL:
         mainWindow->statRegLabel->setPixmap(
-                QPixmap(":/icons/images/gear.png"));
+                themePixmap("system-run", "gear.png"));
         break;
     case REG_QUERY:
         emit mw_display_header();
@@ -2714,10 +2727,18 @@ bool t_gui::do_cb_message_request(t_user *user_config, t_request *r) {
 		string charset = r->hdr_content_type.media.charset;
 		if (!charset.empty() && cmp_nocase(charset, "utf-8") != 0) {
 			// Try to decode the text
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+			QStringDecoder decoder(charset.c_str());
+			if (decoder.isValid()) {
+				QString decoded = decoder(QByteArrayView(text.data(), text.size()));
+				text = decoded.toStdString();
+			} else {
+#else
 			QTextCodec *c = QTextCodec::codecForName(charset.c_str());
 			if (c) {
-                text = c->toUnicode(text.c_str()).toStdString();
+				text = c->toUnicode(text.c_str()).toStdString();
 			} else {
+#endif
 				log_file->write_header(
 						"t_gui::cb_message_request",
 						LOG_NORMAL, LOG_WARNING);

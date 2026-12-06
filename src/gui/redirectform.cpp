@@ -51,13 +51,9 @@ void RedirectForm::init()
 	getAddressForm = 0;
 	
 	// Set toolbutton icons for disabled options.
-	QIcon i;
-    i = address1ToolButton->icon();
-    i.addPixmap(QPixmap(":/icons/images/kontact_contacts-disabled.png"),
-            QIcon::Disabled);
-    address1ToolButton->setIcon(i);
-    address2ToolButton->setIcon(i);
-    address3ToolButton->setIcon(i);
+	setDisabledIcon(address1ToolButton, "kontact_contacts-disabled.png");
+	setDisabledIcon(address2ToolButton, "kontact_contacts-disabled.png");
+	setDisabledIcon(address3ToolButton, "kontact_contacts-disabled.png");
 }
 
 void RedirectForm::destroy()

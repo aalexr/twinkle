@@ -23,6 +23,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 #include "mphoneform.h"
+#include "themeicon.h"
 #include "twinkle_config.h"
 #include <QWhatsThis>
 #include <QLabel>
@@ -38,7 +39,6 @@
 #include <QTextEdit>
 #include <QCheckBox>
 #include <QApplication>
-#include <QDesktopWidget>
 #include "gui.h"
 #include <QPixmap>
 #include <QIcon>
@@ -97,10 +97,10 @@ void MphoneForm::init()
 	sysTray = 0;
 	
 	// Popup menu for a single buddy
-	QIcon inviteIcon(QPixmap(":/icons/images/invite.png"));
-	QIcon messageIcon(QPixmap(":/icons/images/message.png"));
-	QIcon editIcon(QPixmap(":/icons/images/edit16.png"));
-	QIcon deleteIcon(QPixmap(":/icons/images/editdelete.png"));
+	QIcon inviteIcon = themeIcon("call-start", "invite.png");
+	QIcon messageIcon = themeIcon("dialog-messages", "message.png");
+	QIcon editIcon = themeIcon("document-edit", "edit16.png");
+	QIcon deleteIcon = themeIcon("edit-delete", "editdelete.png");
     buddyPopupMenu = new QMenu(this);
 	MEMMAN_NEW(buddyPopupMenu);
     buddyPopupMenu->addAction(inviteIcon, tr("&Call..."), this, SLOT(doCallBuddy()));
@@ -109,15 +109,15 @@ void MphoneForm::init()
     buddyPopupMenu->addAction(deleteIcon, tr("&Delete"), this, SLOT(doDeleteBuddy()));
 	
 	// Popup menu for a buddy list (click on profile name)
-	QIcon changeAvailabilityIcon(QPixmap(":/icons/images/presence_online.png"));
-	QIcon addIcon(QPixmap(":/icons/images/buddy.png"));
+	QIcon changeAvailabilityIcon = themeIcon("user-online", "presence_online.png");
+	QIcon addIcon = themeIcon("contact-new", "buddy.png");
     buddyListPopupMenu = new QMenu(this);
 	MEMMAN_NEW(buddyListPopupMenu);
     changeAvailabilityPopupMenu = buddyListPopupMenu->addMenu(changeAvailabilityIcon, tr("&Change availability"));
 
     // Change availibility sub popup menu
-    QIcon availOnlineIcon(QPixmap(":/icons/images/presence_online.png"));
-    QIcon availOfflineIcon(QPixmap(":/icons/images/presence_offline.png"));
+    QIcon availOnlineIcon = themeIcon("user-online", "presence_online.png");
+    QIcon availOfflineIcon = themeIcon("user-offline", "presence_offline.png");
     changeAvailabilityPopupMenu->addAction(availOfflineIcon, tr("O&ffline"), this,
                         SLOT(doAvailabilityOffline()));
     changeAvailabilityPopupMenu->addAction(availOnlineIcon, tr("&Online"), this,
@@ -579,12 +579,12 @@ void MphoneForm::updateLineEncryptionState(int line)
 			toolTip.append("\n").append(tr("Click to confirm SAS."));
             cryptLabel->setFrameStyle(QFrame::Panel | QFrame::Raised);
 			cryptLabel->setPixmap(
-				QPixmap(":/icons/images/encrypted.png"));
+				themePixmap("security-medium", "encrypted.png"));
 		} else {
 			toolTip.append("\n").append(tr("Click to clear SAS verification."));
             cryptLabel->setFrameStyle(QFrame::NoFrame);
 			cryptLabel->setPixmap(
-				QPixmap(":/icons/images/encrypted_verified.png"));
+				themePixmap("security-high", "encrypted_verified.png"));
 		}
 
         cryptLabel->setToolTip(toolTip);
@@ -653,11 +653,11 @@ void MphoneForm::updateLineStatus(int line)
 		referLabel->show();
 		if (is_transfer_consult) {
 			referLabel->setPixmap(
-				QPixmap(":/icons/images/consult-xfer.png"));
+				themePixmap("call-outgoing", "consult-xfer.png"));
 			toolTip = tr("Transfer consultation");
 		} else {
 			referLabel->setPixmap(
-				QPixmap(":/icons/images/cf.png"));
+				themePixmap("mail-forward", "cf.png"));
 			toolTip = tr("Transferring call");
 		}
         referLabel->setToolTip(toolTip);
@@ -677,30 +677,28 @@ void MphoneForm::updateLineStatus(int line)
 		break;
 	case LSSUB_SEIZED:
 	case LSSUB_OUTGOING_PROGRESS:
-		statLabel->setPixmap(QPixmap(":/icons/images/stat_outgoing.png"));
+		statLabel->setPixmap(themePixmap("call-outgoing", "stat_outgoing.png"));
 		statLabel->show();
 		break;
 	case LSSUB_INCOMING_PROGRESS:
-		statLabel->setPixmap(QPixmap(":/icons/images/stat_ringing.png"));
+		statLabel->setPixmap(themePixmap("call-incoming", "stat_ringing.png"));
 		statLabel->show();
 
 		break;
 	case LSSUB_ANSWERING:
-		statLabel->setPixmap(QPixmap(":/icons/images/gear.png"));
+		statLabel->setPixmap(themePixmap("system-run", "gear.png"));
 		statLabel->show();
 		break;
 	case LSSUB_ESTABLISHED:
 		if (phone->has_line_media(line)) {
-			statLabel->setPixmap(QPixmap(
-					":/icons/images/stat_established.png"));
+			statLabel->setPixmap(themePixmap("call-start", "stat_established.png"));
 		} else {
-			statLabel->setPixmap(QPixmap(
-					":/icons/images/stat_established_nomedia.png"));
+			statLabel->setPixmap(themePixmap("call-start", "stat_established_nomedia.png", QString(), true));
 		}
 		statLabel->show();
 		break;
 	case LSSUB_RELEASING:
-		statLabel->setPixmap(QPixmap(":/icons/images/gear.png"));
+		statLabel->setPixmap(themePixmap("system-run", "gear.png"));
 		statLabel->show();
 		break;
 	default:
@@ -1019,20 +1017,19 @@ void MphoneForm::updateRegStatus()
 	// Set registration status
 	if (num_registered == user_list.size()) {
 		// All users are registered
-		statRegLabel->setPixmap(QPixmap(":/icons/images/twinkle16.png"));
+		statRegLabel->setPixmap(themePixmap("network-connect", "twinkle16.png"));
 	} else if (num_failed == user_list.size()) {
 		// All users failed to register
-		statRegLabel->setPixmap(QPixmap(":/icons/images/reg_failed.png"));
+		statRegLabel->setPixmap(themePixmap("dialog-error", "reg_failed.png"));
 	} else if (num_registered > 0) {
 		// Some users are registered
-		statRegLabel->setPixmap(QPixmap(
-				":/icons/images/twinkle16.png"));
+		statRegLabel->setPixmap(themePixmap("network-connect", "twinkle16.png"));
 	} else if (num_failed > 0) {
 		// Some users failed, none are registered
-		statRegLabel->setPixmap(QPixmap(":/icons/images/reg_failed.png"));
+		statRegLabel->setPixmap(themePixmap("dialog-error", "reg_failed.png"));
 	} else {
 		// No users are registered, no users failed
-		statRegLabel->setPixmap(QPixmap(":/icons/images/twinkle16-disabled.png"));
+		statRegLabel->setPixmap(themePixmap("network-disconnect", "twinkle16-disabled.png"));
 	}
 	
 	// Set tool tip with detailed info.
@@ -1098,12 +1095,10 @@ void MphoneForm::flashMWI()
 {
 	if (mwiFlashStatus) {
 		mwiFlashStatus = false;
-		statMWILabel->setPixmap(QPixmap(
-				":/icons/images/mwi_none16.png"));
+		statMWILabel->setPixmap(themePixmap("call-voicemail", "mwi_none16.png"));
 	} else {
 		mwiFlashStatus = true;
-		statMWILabel->setPixmap(QPixmap(
-				":/icons/images/mwi_new16.png"));
+		statMWILabel->setPixmap(themePixmap("mail-unread-new", "mwi_new16.png"));
 	}
 }
 
@@ -1167,24 +1162,20 @@ void MphoneForm::updateMwi()
 	
 	// Set MWI icon
 	if (mwi_new_msgs) {
-		statMWILabel->setPixmap(QPixmap(
-			":/icons/images/mwi_new16.png"));
+		statMWILabel->setPixmap(themePixmap("mail-unread-new", "mwi_new16.png"));
 		mwiFlashStatus = true;
 		
 		// Start the flash MWI timer to flash the indicator
 		tmrFlashMWI.start(1000);
 	} else if (mwi_failure) {
 		tmrFlashMWI.stop();
-		statMWILabel->setPixmap(QPixmap(
-			":/icons/images/mwi_failure16.png"));
+		statMWILabel->setPixmap(themePixmap("dialog-error", "mwi_failure16.png"));
 	} else if (mwi_known) {
 		tmrFlashMWI.stop();
-		statMWILabel->setPixmap(QPixmap(
-			":/icons/images/mwi_none16.png"));
+		statMWILabel->setPixmap(themePixmap("call-voicemail", "mwi_none16.png"));
 	} else {
 		tmrFlashMWI.stop();
-		statMWILabel->setPixmap(QPixmap(
-			":/icons/images/mwi_none16_dis.png"));
+		statMWILabel->setPixmap(themePixmap("call-voicemail", "mwi_none16.png", "mwi_none16_dis.png", true));
 	}
 	
 	// Set tool tip
@@ -1247,37 +1238,35 @@ void MphoneForm::updateServicesStatus()
 	// Set service status
 	if (num_dnd == user_list.size()) {
 		// All users enabled dnd
-		statDndLabel->setPixmap(QPixmap(":/icons/images/cancel.png"));
+		statDndLabel->setPixmap(themePixmap("notifications-disabled", "cancel.png"));
 	} else if (num_dnd > 0) {
 		// Some users enabled dnd
-		statDndLabel->setPixmap(QPixmap(":/icons/images/cancel.png"));
+		statDndLabel->setPixmap(themePixmap("notifications-disabled", "cancel.png"));
 	} else {
 		// No users enabeld dnd
-		statDndLabel->setPixmap(QPixmap(":/icons/images/cancel-disabled.png"));
+		statDndLabel->setPixmap(themePixmap("notifications-disabled", "cancel.png", "cancel-disabled.png", true));
 	}
 	
 	if (num_cf == user_list.size()) {
 		// All users enabled redirecton
-		statCfLabel->setPixmap(QPixmap(":/icons/images/cf.png"));
+		statCfLabel->setPixmap(themePixmap("mail-forward", "cf.png"));
 	} else if (num_cf > 0) {
 		// Some users enabled redirection
-		statCfLabel->setPixmap(QPixmap(":/icons/images/cf.png"));
+		statCfLabel->setPixmap(themePixmap("mail-forward", "cf.png"));
 	} else {
 		// No users enabled redirection
-		statCfLabel->setPixmap(QPixmap(":/icons/images/cf-disabled.png"));
+		statCfLabel->setPixmap(themePixmap("mail-forward", "cf.png", "cf-disabled.png", true));
 	}
 	
 	if (num_auto_answer == user_list.size()) {
 		// All users enabled auto answer
-		statAaLabel->setPixmap(QPixmap(":/icons/images/auto_answer.png"));
+		statAaLabel->setPixmap(themePixmap("call-incoming", "auto_answer.png"));
 	} else if (num_auto_answer > 0) {
 		// Some users enabled auto answer
-		statAaLabel->setPixmap(QPixmap(
-				":/icons/images/auto_answer.png"));
+		statAaLabel->setPixmap(themePixmap("call-incoming", "auto_answer.png"));
 	} else {
 		// No users enabeld auto answer
-		statAaLabel->setPixmap(QPixmap(
-				":/icons/images/auto_answer-disabled.png"));
+		statAaLabel->setPixmap(themePixmap("call-incoming", "auto_answer.png", "auto_answer-disabled.png", true));
 	}
 	
 	// Set tool tip with detailed info for multiple users.
@@ -1327,7 +1316,7 @@ void MphoneForm::updateMissedCallStatus(int num_missed_calls)
 	clickDetails += tr("Click to see call history for details.").replace(' ', "&nbsp;");
 	clickDetails += "</i>";
 	if (num_missed_calls == 0) {
-		statMissedLabel->setPixmap(QPixmap(":/icons/images/missed-disabled.png"));
+		statMissedLabel->setPixmap(themePixmap("view-history", "missed.png", "missed-disabled.png", true));
 		QString status("<p>");
 		status += tr("You have no missed calls.").replace(' ', "&nbsp;");
 		status += "</p>";
@@ -1335,7 +1324,7 @@ void MphoneForm::updateMissedCallStatus(int num_missed_calls)
         statMissedLabel->setToolTip(status);
 	} else {
 		statMissedLabel->setPixmap(
-			QPixmap(":/icons/images/missed.png"));
+			themePixmap("view-history", "missed.png"));
 		
 		QString tip("<p>");
 		if (num_missed_calls == 1) {
@@ -2881,8 +2870,7 @@ void MphoneForm::processCryptLabelClick(int line)
 void MphoneForm::popupMenuVoiceMail(const QPoint &pos)
 {
     QMenu menu(this);
-	QIcon vmIcon(QPixmap(":/icons/images/mwi_none16.png"));
-    vmIcon.addPixmap(QPixmap(":/icons/images/mwi_none16_dis.png"), QIcon::Disabled);
+	QIcon vmIcon = themeIcon("call-voicemail", "mwi_none16.png", "mwi_none16_dis.png");
 	
 	list<t_user *>user_list = phone->ref_users();
     map<QAction*, t_user *> vm;

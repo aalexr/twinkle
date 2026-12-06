@@ -22,7 +22,7 @@
 AddressTableModel::AddressTableModel(QObject *parent, const list<t_address_card>& data)
 	: QAbstractTableModel(parent)
 {
-	m_data = QList<t_address_card>::fromStdList(data);
+	m_data = QList<t_address_card>(data.begin(), data.end());
 }
 
 int AddressTableModel::rowCount(const QModelIndex &parent) const

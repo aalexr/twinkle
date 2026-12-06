@@ -39,7 +39,7 @@
        <string>General</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="preferences-system" resource="icons.qrc">
         <normaloff>:/icons/images/twinkle32.png</normaloff>:/icons/images/twinkle32.png</iconset>
       </property>
      </item>
@@ -48,7 +48,7 @@
        <string>Audio</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="audio-card" resource="icons.qrc">
         <normaloff>:/icons/images/kmix.png</normaloff>:/icons/images/kmix.png</iconset>
       </property>
      </item>
@@ -57,7 +57,7 @@
        <string>Ring tones</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="preferences-desktop-notification-bell" resource="icons.qrc">
         <normaloff>:/icons/images/knotify.png</normaloff>:/icons/images/knotify.png</iconset>
       </property>
      </item>
@@ -66,7 +66,7 @@
        <string>Address book</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="x-office-address-book" resource="icons.qrc">
         <normaloff>:/icons/images/kontact_contacts32.png</normaloff>:/icons/images/kontact_contacts32.png</iconset>
       </property>
      </item>
@@ -75,7 +75,7 @@
        <string>Network</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="preferences-system-network" resource="icons.qrc">
         <normaloff>:/icons/images/network.png</normaloff>:/icons/images/network.png</iconset>
       </property>
      </item>
@@ -84,7 +84,7 @@
        <string>Log</string>
       </property>
       <property name="icon">
-       <iconset resource="icons.qrc">
+       <iconset theme="preferences-log" resource="icons.qrc">
         <normaloff>:/icons/images/log.png</normaloff>:/icons/images/log.png</iconset>
       </property>
      </item>
@@ -1276,7 +1276,7 @@ If before answering a call, the microphone or speaker appears to be invalid, a w
                <string/>
               </property>
               <property name="icon">
-               <iconset resource="icons.qrc">
+               <iconset theme="document-open" resource="icons.qrc">
                 <normaloff>:/icons/images/fileopen.png</normaloff>:/icons/images/fileopen.png</iconset>
               </property>
              </widget>
@@ -1376,7 +1376,7 @@ Depending on your SIP provider the network might provide ring back tone or an an
                <string/>
               </property>
               <property name="icon">
-               <iconset resource="icons.qrc">
+               <iconset theme="document-open" resource="icons.qrc">
                 <normaloff>:/icons/images/fileopen.png</normaloff>:/icons/images/fileopen.png</iconset>
               </property>
              </widget>

@@ -1,7 +1,8 @@
 #include "osd.h"
 #include <QtDebug>
 
-#include <QDesktopWidget>
+#include <QGuiApplication>
+#include <QScreen>
 #include <QSettings>
 #include <QApplication>
 #include <QQuickView>
@@ -46,20 +47,22 @@ OSD::~OSD()
 
 void OSD::positionWindow()
 {
-	QDesktopWidget* desktop = QApplication::desktop();
+	QScreen* screen = QGuiApplication::primaryScreen();
+	const QRect primary = screen->geometry();
+	const QRect desktop = screen->virtualGeometry();
 	int x, y;
 	int defaultX, defaultY;
 
-	defaultX = desktop->width() - this->width() - 10;
-	defaultY = 10;
+	defaultX = primary.x() + primary.width() - this->width() - 10;
+	defaultY = primary.y() + 10;
 
 	x = g_gui_state->value("osd/x", defaultX).toInt();
 	y = g_gui_state->value("osd/y", defaultY).toInt();
 
 	// Reset position if off screen
-	if (x > desktop->width() || x < 0)
+	if (x > desktop.right() || x < desktop.left())
 		x = defaultX;
-	if (y > desktop->height() || y < 0)
+	if (y > desktop.bottom() || y < desktop.top())
 		y = defaultY;
 
 	m_view->setPosition(x, y);

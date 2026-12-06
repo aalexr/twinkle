@@ -15,7 +15,8 @@ To compile Twinkle you need the following libraries:
 * libsndfile
 * libmagic
 * libreadline
-* Qt 5 – more specifically, the following submodules:
+* Qt 6 (version >= 6.2), or Qt 5 (version >= 5.15) – more specifically, the
+  following submodules:
   * base
   * declarative
   * tools
@@ -33,7 +34,7 @@ The following tools are also required:
 * bcg729 [G.729A codec library](http://www.linphone.org/technical-corner/bcg729)
 * Speex and SpeexDSP [Speex codec library](http://www.speex.org/)
 * iLBC [iLBC codec library](http://www.ilbcfreeware.org/)
-* [Akonadi](https://community.kde.org/KDE_PIM/Akonadi) (specifically, the `core` library) and [KContacts](https://cgit.kde.org/kcontacts.git)
+* [Akonadi](https://community.kde.org/KDE_PIM/Akonadi) (specifically, the `core` library) and [KContacts](https://cgit.kde.org/kcontacts.git), from KDE PIM 6 / KF6 for Qt 6 or KF5 for Qt 5
 
 ## Build
 
@@ -41,15 +42,17 @@ First of all, choose which options you want to have enabled.
 
 All possible options are:
 
-* Qt 5 GUI: `-DWITH_QT5=On` (on by default)
-* D-Bus use: `-DWITH_DBUS=On` (on by default, requires `WITH_QT5`)
+* Qt GUI: `-DWITH_QT=On` (on by default)
+  * Qt version: `-DQT_MAJOR_VERSION=6` (the default) or `-DQT_MAJOR_VERSION=5`
+  * The old `-DWITH_QT5=On` option is deprecated, but still selects the Qt 5 GUI
+* D-Bus use: `-DWITH_DBUS=On` (on by default, requires `WITH_QT`)
 * ALSA support: `-DWITH_ALSA=On` (on by default)
 * ZRTP support: `-DWITH_ZRTP=On`
 * G.729A codec support: `-DWITH_G729=On`
 * Speex codec support: `-DWITH_SPEEX=On`
 * iLBC codec support: `-DWITH_ILBC=On`
 * Diamondcard support: `-DWITH_DIAMONDCARD=On`
-* Akonadi support: `-DWITH_AKONADI=On` (requires `WITH_QT5`)
+* Akonadi support: `-DWITH_AKONADI=On` (requires `WITH_QT`)
 
 ### Build instructions
 
