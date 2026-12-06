@@ -1,6 +1,7 @@
 project(libtwinkle-audio)
 
 set(LIBTWINKLE_AUDIO-SRCS
+	amr_payload.cpp
 	audio_device.cpp
 	audio_decoder.cpp
 	audio_encoder.cpp

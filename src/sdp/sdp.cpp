@@ -143,6 +143,12 @@ string get_rtpmap(unsigned format, t_audio_codec codec) {
 	case CODEC_G729A:
 		rtpmap += SDP_RTPMAP_G729A;
 		break;
+	case CODEC_AMR_NB:
+		rtpmap += SDP_RTPMAP_AMR_NB;
+		break;
+	case CODEC_AMR_WB:
+		rtpmap += SDP_RTPMAP_AMR_WB;
+		break;
 	case CODEC_TELEPHONE_EVENT:
 		rtpmap += SDP_RTPMAP_TELEPHONE_EV;
 		break;
@@ -270,7 +276,8 @@ t_sdp_media::t_sdp_media() {
 t_sdp_media::t_sdp_media(t_sdp_media_type _media_type,
 			 unsigned short _port, const list<t_audio_codec> &_formats,
 			 unsigned short _format_dtmf,
-			 const map<t_audio_codec, unsigned short> &ac2format)
+			 const map<t_audio_codec, unsigned short> &ac2format,
+			 unsigned dtmf_rate)
 {
 	media_type = sdp_media_type2str(_media_type);
 	port = _port;
@@ -287,7 +294,7 @@ t_sdp_media::t_sdp_media(t_sdp_media_type _media_type,
 	}
 
 	if (format_dtmf > 0) {
-		add_format(format_dtmf, CODEC_TELEPHONE_EVENT);
+		add_telephone_event(format_dtmf, dtmf_rate);
 	}
 }
 
@@ -361,6 +368,22 @@ void t_sdp_media::add_format(unsigned short f, t_audio_codec codec) {
 	}
 }
 
+void t_sdp_media::add_telephone_event(unsigned short f, unsigned rate) {
+	formats.push_back(f);
+
+	string rtpmap = int2str(f);
+	rtpmap += ' ';
+	rtpmap += SDP_AC_NAME_TELEPHONE_EV;
+	rtpmap += '/';
+	rtpmap += int2str(rate);
+	attributes.push_back(t_sdp_attr("rtpmap", rtpmap));
+
+	// RFC 4733 7.1.1
+	string fmtp = int2str(f);
+	fmtp += " 0-15";
+	attributes.push_back(t_sdp_attr("fmtp", fmtp));
+}
+
 t_sdp_attr *t_sdp_media::get_attribute(const string &name) {
 	for (list<t_sdp_attr>::iterator i = attributes.begin();
 	     i != attributes.end(); i++)
@@ -419,14 +442,15 @@ t_sdp::t_sdp() : t_sip_body(), version(0)
 t_sdp::t_sdp(const string &user, const string &sess_id, const string &sess_version, 
 	     const string &user_host, const string &media_host, unsigned short media_port,
 	     const list<t_audio_codec> &formats, unsigned short format_dtmf,
-	     const map<t_audio_codec, unsigned short> &ac2format) :
+	     const map<t_audio_codec, unsigned short> &ac2format,
+	     unsigned dtmf_rate) :
 	     	t_sip_body(),
 	     	version(0),
 		origin(user, sess_id, sess_version, user_host),
 		connection(media_host)
 {
 	media.push_back(t_sdp_media(SDP_AUDIO, media_port, formats, format_dtmf,
-				ac2format));
+				ac2format, dtmf_rate));
 }
 
 t_sdp::t_sdp(const string &user, const string &sess_id, const string &sess_version, 
@@ -667,6 +691,10 @@ t_audio_codec t_sdp::get_rtpmap_codec(const string &rtpmap) const {
 		return CODEC_G726_40;
 	} else if (cmp_nocase(codec_name, SDP_AC_NAME_G729) == 0 && sample_rate == 8000) {
 		return CODEC_G729A;
+	} else if (cmp_nocase(codec_name, SDP_AC_NAME_AMR_NB) == 0 && sample_rate == 8000) {
+		return CODEC_AMR_NB;
+	} else if (cmp_nocase(codec_name, SDP_AC_NAME_AMR_WB) == 0 && sample_rate == 16000) {
+		return CODEC_AMR_WB;
 	} else if (cmp_nocase(codec_name, SDP_AC_NAME_TELEPHONE_EV) == 0) {
 		return CODEC_TELEPHONE_EVENT;
 	}
@@ -723,6 +751,34 @@ string t_sdp::get_fmtp(t_sdp_media_type media_type, unsigned short codec) const 
 	}
 
 	return "";
+}
+
+string t_sdp::get_fmtp_value(t_sdp_media_type media_type, unsigned short codec) const {
+	t_sdp_media *m = const_cast<t_sdp_media *>(get_first_media(media_type));
+	assert(m != NULL);
+
+	const list<t_sdp_attr *> attrs = m->get_attributes("fmtp");
+	for (list<t_sdp_attr *>::const_iterator i = attrs.begin();
+	     i != attrs.end(); i++)
+	{
+		string v = trim((*i)->value);
+		string::size_type sp = v.find_first_of(" \t");
+		if (sp == string::npos) continue;
+		if (atoi(v.substr(0, sp).c_str()) == codec) {
+			return trim(v.substr(sp + 1));
+		}
+	}
+
+	return "";
+}
+
+unsigned t_sdp::get_rtpmap_rate(t_sdp_media_type media_type, unsigned short codec) const {
+	string rtpmap = get_codec_description(media_type, codec);
+	if (rtpmap.empty()) return 0;
+
+	vector<string> elems = split(rtpmap, '/');
+	if (elems.size() < 2) return 0;
+	return atoi(trim(elems[1]).c_str());
 }
 
 int t_sdp::get_fmtp_int_param(t_sdp_media_type media_type, unsigned short codec,
@@ -795,6 +851,15 @@ void t_sdp::set_fmtp_int_param(t_sdp_media_type media_type, unsigned short codec
 	fmtp += '=';
 	fmtp += int2str(value);
 	set_fmtp(media_type, codec, fmtp);
+}
+
+void t_sdp::add_telephone_event(t_sdp_media_type media_type, unsigned short f,
+		unsigned rate)
+{
+	t_sdp_media *m = const_cast<t_sdp_media *>(get_first_media(media_type));
+	assert(m != NULL);
+
+	m->add_telephone_event(f, rate);
 }
 
 void t_sdp::set_zrtp_support(t_sdp_media_type media_type) {

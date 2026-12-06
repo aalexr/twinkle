@@ -1091,6 +1091,11 @@ string t_sys_settings::about(bool html) const {
 	if (html) s += "<BR>";
 	s += "\n";
 #endif
+#ifdef HAVE_AMR
+	s += TRANSLATE("* AMR-NB/AMR-WB codecs from opencore-amr and vo-amrwbenc (https://sourceforge.net/projects/opencore-amr)");
+	if (html) s += "<BR>";
+	s += "\n";
+#endif
 	
 	s += TRANSLATE("* Parts of the STUN project at http://sourceforge.net/projects/stun");
 	if (html) s += "<BR>";
@@ -1185,6 +1190,10 @@ string t_sys_settings::get_options_built(void) const {
 #ifdef HAVE_BCG729
 	if (!options_built.empty()) options_built += ", ";
 	options_built += "G729";
+#endif
+#ifdef HAVE_AMR
+	if (!options_built.empty()) options_built += ", ";
+	options_built += "AMR";
 #endif
 #ifdef HAVE_ZRTP
 	if (!options_built.empty()) options_built += ", ";

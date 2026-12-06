@@ -38,11 +38,31 @@ void t_session::set_recvd_codecs(t_sdp *sdp) {
 	recvd_codecs.clear();
 	send_ac2payload.clear();
 	send_payload2ac.clear();
+	send_dtmf_pt_by_rate.clear();
 	list<unsigned short> payloads = sdp->get_codecs(SDP_AUDIO);
 	for (list<unsigned short>::iterator i = payloads.begin(); 
 	     i != payloads.end(); i++)
 	{
 		t_audio_codec ac = sdp->get_codec(SDP_AUDIO, *i);
+
+		// Skip AMR payload types using options we do not support
+		// (CRC, robust sorting, interleaving).
+		if (is_amr_codec(ac) && amr_parse_fmtp(sdp->get_fmtp_value(SDP_AUDIO, *i),
+				ac == CODEC_AMR_WB).unsupported)
+		{
+			log_file->write_report("Skipping AMR payload type with unsupported options.",
+				"t_session::set_recvd_codecs", LOG_NORMAL, LOG_DEBUG);
+			continue;
+		}
+
+		if (ac == CODEC_TELEPHONE_EVENT) {
+			unsigned rate = sdp->get_rtpmap_rate(SDP_AUDIO, *i);
+			if (rate == 0) rate = 8000;
+			if (!send_dtmf_pt_by_rate.count(rate)) {
+				send_dtmf_pt_by_rate[rate] = *i;
+			}
+		}
+
 		if (ac > CODEC_UNSUPPORTED) {
 			recvd_codecs.push_back(ac);
 			// Don't overwrite any previous mapping for this codec
@@ -52,6 +72,95 @@ void t_session::set_recvd_codecs(t_sdp *sdp) {
 			send_payload2ac[*i] = ac;
 		}
 	}
+}
+
+void t_session::select_dtmf_payload(void) {
+	if (send_dtmf_pt_by_rate.empty()) return;
+
+	// RFC 4733 2.1: events sent in the audio stream use its clock.
+	unsigned rate = audio_sample_rate_rtp(use_codec);
+	map<unsigned, unsigned short>::const_iterator it = send_dtmf_pt_by_rate.find(rate);
+	if (it != send_dtmf_pt_by_rate.end()) {
+		send_dtmf_pt = it->second;
+		dtmf_rate = rate;
+		return;
+	}
+
+	// No telephone-event with the clock of the codec. Keep the first
+	// one offered, as before.
+	for (it = send_dtmf_pt_by_rate.begin(); it != send_dtmf_pt_by_rate.end(); it++) {
+		if (it->second == send_dtmf_pt) {
+			dtmf_rate = it->first;
+			return;
+		}
+	}
+}
+
+t_amr_fmtp t_session::local_amr_fmtp(t_audio_codec codec) const {
+	bool wideband = (codec == CODEC_AMR_WB);
+	int max_mode = wideband ? user_config->get_amr_wb_max_mode() :
+				  user_config->get_amr_nb_max_mode();
+
+	t_amr_fmtp f;
+	f.octet_align = user_config->get_amr_octet_align();
+	if (max_mode < amr_max_mode(wideband)) {
+		// Ask the far end not to send above our maximum
+		f.mode_set = (1u << (max_mode + 1)) - 1;
+	}
+	// 3GPP TS 26.114 6.2.2.2: we can restrict mode changes to every
+	// other frame, needed for circuit-switched interworking.
+	f.mode_change_capability = 2;
+	// We do not handle redundant frames.
+	f.max_red = 0;
+	return f;
+}
+
+void t_session::negotiate_amr(t_sdp *sdp, bool is_offer) {
+	if (!is_amr_codec(use_codec)) return;
+
+	bool wideband = (use_codec == CODEC_AMR_WB);
+	t_amr_fmtp remote = amr_parse_fmtp(
+			sdp->get_fmtp_value(SDP_AUDIO, send_ac2payload[use_codec]), wideband);
+	t_amr_fmtp local = local_amr_fmtp(use_codec);
+
+	// The far end's parameters restrict what we send.
+	amr_params = t_amr_params();
+	amr_params.mode_set = remote.mode_set;
+	amr_params.mode_change_period = (remote.mode_change_period > 1 ? 2 : 1);
+	amr_params.mode_change_neighbor = remote.mode_change_neighbor;
+	amr_params.max_mode = wideband ? user_config->get_amr_wb_max_mode() :
+				user_config->get_amr_nb_max_mode();
+
+	if (is_offer) {
+		// RFC 4867 8.3.1: the answer uses the packing mode of the
+		// offer, and keeps an offered mode-set and mode change
+		// restrictions.
+		amr_params.octet_aligned = remote.octet_align;
+
+		amr_answer_fmtp = local;
+		amr_answer_fmtp.octet_align = remote.octet_align;
+		if (remote.mode_set) {
+			amr_answer_fmtp.mode_set = remote.mode_set;
+		}
+		amr_answer_fmtp.mode_change_period = remote.mode_change_period;
+		amr_answer_fmtp.mode_change_neighbor = remote.mode_change_neighbor;
+	} else {
+		// The answer should keep the packing mode of our offer.
+		amr_params.octet_aligned = remote.octet_align;
+		if (remote.octet_align != local.octet_align) {
+			log_file->write_report(
+				"AMR answer changed the packing mode of the offer; using the answer's.",
+				"t_session::negotiate_amr", LOG_NORMAL, LOG_WARNING);
+		}
+	}
+
+	log_file->write_header("t_session::negotiate_amr", LOG_NORMAL, LOG_DEBUG);
+	log_file->write_raw(wideband ? "AMR-WB" : "AMR-NB");
+	log_file->write_raw(amr_params.octet_aligned ? " octet-aligned" : " bandwidth-efficient");
+	log_file->write_raw(", far end fmtp: ");
+	log_file->write_raw(amr_format_fmtp(remote, wideband));
+	log_file->write_endl();
+	log_file->write_footer();
 }
 
 bool t_session::is_3way(void) const {
@@ -99,6 +208,8 @@ t_session::t_session(t_dialog *_dialog, string _receive_host,
 	}
 	
 	send_dtmf_pt = 0;
+	dtmf_rate = 8000;
+	recv_dtmf_pt16 = 0;
 
 	offer_codecs = user_config->get_codecs();
 	ptime = user_config->get_ptime();
@@ -127,6 +238,8 @@ t_session::t_session(t_dialog *_dialog, string _receive_host,
 	recv_ac2payload[CODEC_G726_24] = user_config->get_g726_24_payload_type();
 	recv_ac2payload[CODEC_G726_32] = user_config->get_g726_32_payload_type();
 	recv_ac2payload[CODEC_G726_40] = user_config->get_g726_40_payload_type();
+	recv_ac2payload[CODEC_AMR_NB] = user_config->get_amr_nb_payload_type();
+	recv_ac2payload[CODEC_AMR_WB] = user_config->get_amr_wb_payload_type();
 	recv_ac2payload[CODEC_TELEPHONE_EVENT] = user_config->get_dtmf_payload_type();
 	send_ac2payload.clear();
 	
@@ -144,8 +257,26 @@ t_session::t_session(t_dialog *_dialog, string _receive_host,
 	recv_payload2ac[user_config->get_g726_24_payload_type()] = CODEC_G726_24;
 	recv_payload2ac[user_config->get_g726_32_payload_type()] = CODEC_G726_32;
 	recv_payload2ac[user_config->get_g726_40_payload_type()] = CODEC_G726_40;
+	recv_payload2ac[user_config->get_amr_nb_payload_type()] = CODEC_AMR_NB;
+	recv_payload2ac[user_config->get_amr_wb_payload_type()] = CODEC_AMR_WB;
 	recv_payload2ac[user_config->get_dtmf_payload_type()] = CODEC_TELEPHONE_EVENT;
 	send_payload2ac.clear();
+
+	// Pick a free dynamic payload type for telephone-event/16000
+	if (recv_dtmf_pt > 0) {
+		for (unsigned short pt = 100; pt <= 127 && recv_dtmf_pt16 == 0; pt++) {
+			bool used = false;
+			for (map<t_audio_codec, unsigned short>::const_iterator i =
+				recv_ac2payload.begin(); i != recv_ac2payload.end(); i++)
+			{
+				if (i->second == pt) used = true;
+			}
+			if (!used) recv_dtmf_pt16 = pt;
+		}
+		if (recv_dtmf_pt16 > 0) {
+			recv_payload2ac[recv_dtmf_pt16] = CODEC_TELEPHONE_EVENT;
+		}
+	}
 }
 
 t_session::~t_session() {
@@ -342,6 +473,15 @@ bool t_session::process_sdp_offer(t_sdp *sdp, int &warn_code,
 		return false;
 	}
 
+	// Use the telephone-event with the clock of the codec, and answer
+	// with that one.
+	select_dtmf_payload();
+	if (recv_dtmf_pt > 0 && send_dtmf_pt > 0) {
+		recv_dtmf_pt = send_dtmf_pt;
+	}
+
+	negotiate_amr(sdp, true);
+
 	// Overwrite ptime value with ptime from SDP
 	unsigned short p = sdp->get_ptime(SDP_AUDIO);
 	if (p > 0) ptime = p;
@@ -412,6 +552,14 @@ bool t_session::process_sdp_answer(t_sdp *sdp, int &warn_code,
 		return false;
 	}
 
+	select_dtmf_payload();
+	if (recv_dtmf_pt > 0 && dtmf_rate == 16000 && recv_dtmf_pt16 > 0) {
+		// The far end will send events with our 16 kHz payload type.
+		recv_dtmf_pt = recv_dtmf_pt16;
+	}
+
+	negotiate_amr(sdp, false);
+
 	// Overwrite ptime value with ptime from SDP
 	unsigned short p = sdp->get_ptime(SDP_AUDIO);
 	if (p > 0) ptime = p;
@@ -449,10 +597,41 @@ void t_session::create_sdp_offer(t_sip_message *m, const string &user) {
 		}
 	}
 
+	// The telephone-event/8000 payload type. After a call using the
+	// 16 kHz one, go back to the configured one.
+	if (recv_dtmf_pt > 0 && recv_dtmf_pt == recv_dtmf_pt16) {
+		recv_dtmf_pt = user_config->get_dtmf_payload_type();
+	}
+
 	m->body = new t_sdp(user, src_sdp_id, src_sdp_version, receive_host, 
 			receive_host, receive_port, offer_codecs, recv_dtmf_pt,
 			recv_ac2payload);
 	MEMMAN_NEW(m->body);
+
+	// Offer telephone-event/16000 too if a codec with a 16 kHz RTP
+	// clock is offered (RFC 4733 2.1).
+	if (recv_dtmf_pt > 0 && recv_dtmf_pt16 > 0) {
+		for (list<t_audio_codec>::const_iterator i = offer_codecs.begin();
+		     i != offer_codecs.end(); i++)
+		{
+			if (audio_sample_rate_rtp(*i) == 16000) {
+				((t_sdp *)m->body)->add_telephone_event(SDP_AUDIO,
+						recv_dtmf_pt16, 16000);
+				break;
+			}
+		}
+	}
+
+	// AMR format parameters
+	for (list<t_audio_codec>::const_iterator i = offer_codecs.begin();
+	     i != offer_codecs.end(); i++)
+	{
+		if (!is_amr_codec(*i)) continue;
+		string fmtp = amr_format_fmtp(local_amr_fmtp(*i), *i == CODEC_AMR_WB);
+		if (!fmtp.empty()) {
+			((t_sdp *)m->body)->set_fmtp(SDP_AUDIO, recv_ac2payload[*i], fmtp);
+		}
+	}
 
 
 	// Set ptime for G.711/G.722/G.726 codecs
@@ -570,7 +749,7 @@ void t_session::create_sdp_answer(t_sip_message *m, const string &user) {
 			// Accept the first audio stream
 			((t_sdp *)m->body)->add_media(t_sdp_media(
 				SDP_AUDIO, receive_port, answer_codecs, recv_dtmf_pt,
-				send_ac2payload));
+				send_ac2payload, dtmf_rate));
 			audio_answered = true;
 		}
 		else
@@ -595,6 +774,16 @@ void t_session::create_sdp_answer(t_sip_message *m, const string &user) {
 	    use_codec == CODEC_G711_ULAW)
 	{
 		((t_sdp *)m->body)->set_ptime(SDP_AUDIO, ptime);
+	}
+
+	// AMR format parameters
+	if (is_amr_codec(use_codec)) {
+		string fmtp = amr_format_fmtp(amr_answer_fmtp, use_codec == CODEC_AMR_WB);
+		if (!fmtp.empty()) {
+			unsigned short amr_payload = const_cast<t_session *>(this)->
+				send_ac2payload[use_codec];
+			((t_sdp *)m->body)->set_fmtp(SDP_AUDIO, amr_payload, fmtp);
+		}
 	}
 
 	// Set mode for iLBC codecs
@@ -683,7 +872,7 @@ void t_session::start_rtp(void) {
 		audio_rtp_session = new t_audio_session(this,
 				"0.0.0.0", get_line()->get_rtp_port(), "", 0, use_codec, 
 				audio_ptime, recv_payload2ac, send_ac2payload,
-				encrypt_audio);
+				encrypt_audio, amr_params);
 		MEMMAN_NEW(audio_rtp_session);
 	}
 	else if (receive_host == "0.0.0.0" || receive_port == 0 ||
@@ -705,7 +894,7 @@ void t_session::start_rtp(void) {
 				"0.0.0.0", get_line()->get_rtp_port(),
 				dst_rtp_host, dst_rtp_port, use_codec, audio_ptime,
 				recv_payload2ac, send_ac2payload,
-				encrypt_audio);
+				encrypt_audio, amr_params);
 		MEMMAN_NEW(audio_rtp_session);
 	}
 
@@ -736,7 +925,7 @@ void t_session::start_rtp(void) {
 	}
 
 	if (send_dtmf_pt > 0) {
-		audio_rtp_session->set_pt_out_dtmf(send_dtmf_pt);
+		audio_rtp_session->set_pt_out_dtmf(send_dtmf_pt, dtmf_rate);
 		
 		switch (user_config->get_dtmf_transport()) {
 		case DTMF_AUTO:

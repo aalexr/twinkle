@@ -38,7 +38,9 @@ enum t_audio_codec {
 	CODEC_G726_32,
 	CODEC_G726_40,
 	CODEC_TELEPHONE_EVENT,
-	CODEC_G729A
+	CODEC_G729A,
+	CODEC_AMR_NB,
+	CODEC_AMR_WB
 };
 
 // Default ptime values (ms) for audio codecs
@@ -48,6 +50,7 @@ enum t_audio_codec {
 #define PTIME_G726		20
 #define PTIME_GSM		20
 #define PTIME_SPEEX		20
+#define PTIME_AMR		20
 #define MIN_PTIME		10
 #define MAX_PTIME		80
 
@@ -100,6 +103,9 @@ unsigned short audio_sample_rate_rtp_ratio(t_audio_codec codec);
 
 // Returns true if the codec is a speex codec
 bool is_speex_codec(t_audio_codec codec);
+
+// Returns true if the codec is an AMR codec (AMR-NB or AMR-WB)
+bool is_amr_codec(t_audio_codec codec);
 
 // Resample the input buffer to the output buffer
 // Returns the number of samples put in the output buffer

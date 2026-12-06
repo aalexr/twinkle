@@ -106,6 +106,9 @@ private:
 	// Payload type for telephone-event payload.
 	int pt_telephone_event;
 
+	// Clock rate of the telephone-event payload type
+	unsigned dtmf_rate;
+
 	// Queue of DTMF tones to be sent
 	struct t_dtmf_event {
 		t_dtmf_ev	dtmf_tone;
@@ -178,7 +181,7 @@ public:
 	void run(void);
 
 	// Set the dynamic payload type for telephone events
-	void set_pt_telephone_event(int pt);
+	void set_pt_telephone_event(int pt, unsigned rate = 8000);
 
 	// Push a new DTMF tone in the DTMF queue
 	void push_dtmf(char digit, bool inband);

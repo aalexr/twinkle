@@ -50,6 +50,8 @@
 #define SDP_RTPMAP_G726_32	"G726-32/8000"
 #define SDP_RTPMAP_G726_40	"G726-40/8000"
 #define SDP_RTPMAP_G729A	"G729/8000"
+#define SDP_RTPMAP_AMR_NB	"AMR/8000"
+#define SDP_RTPMAP_AMR_WB	"AMR-WB/16000"
 #define SDP_RTPMAP_TELEPHONE_EV	"telephone-event/8000"
 
 // Audio codec names
@@ -64,6 +66,8 @@
 #define SDP_AC_NAME_G726_32		"G726-32"
 #define SDP_AC_NAME_G726_40		"G726-40"
 #define SDP_AC_NAME_G729		"G729"
+#define SDP_AC_NAME_AMR_NB		"AMR"
+#define SDP_AC_NAME_AMR_WB		"AMR-WB"
 #define SDP_AC_NAME_TELEPHONE_EV	"telephone-event"
 
 // Check on fmtp parameter values
@@ -201,10 +205,17 @@ public:
 	t_sdp_media(t_sdp_media_type _media_type,
 		    unsigned short _port, const list<t_audio_codec> &_formats,
 	            unsigned short _format_dtmf, 
-	            const map<t_audio_codec, unsigned short> &ac2format);
+	            const map<t_audio_codec, unsigned short> &ac2format,
+	            unsigned dtmf_rate = 8000);
 
 	string encode(void) const;
 	void add_format(unsigned short f, t_audio_codec codec);
+
+	/**
+	 * Add a telephone-event (RFC 4733) format with the given clock rate,
+	 * with its rtpmap and fmtp (events 0-15).
+	 */
+	void add_telephone_event(unsigned short f, unsigned rate);
 	t_sdp_attr *get_attribute(const string &name);
 	list<t_sdp_attr *>get_attributes(const string &name);
 	t_sdp_media_direction get_direction(void) const;
@@ -227,7 +238,8 @@ public:
 	t_sdp(const string &user, const string &sess_id, const string &sess_version, 
 	      const string &user_host, const string &media_host, unsigned short media_port,
 	      const list<t_audio_codec> &formats, unsigned short format_dtmf,
-	      const map<t_audio_codec, unsigned short> &ac2format);
+	      const map<t_audio_codec, unsigned short> &ac2format,
+	      unsigned dtmf_rate = 8000);
 
 	// Create SDP without media streams
 	t_sdp(const string &user, const string &sess_id, const string &sess_version, 
@@ -262,9 +274,20 @@ public:
 	t_audio_codec get_codec(t_sdp_media_type media_type,
 			unsigned short codec) const;
 	t_sdp_media_direction get_direction(t_sdp_media_type media_type) const;
+
+	// Get the clock rate from the rtpmap of a payload type.
+	// Returns 0 if there is no rtpmap.
+	unsigned get_rtpmap_rate(t_sdp_media_type media_type,
+			unsigned short codec) const;
 	
 	// Get ftmp attribute
+	// NOTE: returns only the last white space separated word of the
+	// format parameters. Use get_fmtp_value() for the full value.
 	string get_fmtp(t_sdp_media_type media_type, unsigned short codec) const;
+
+	// Get the full format parameters of an fmtp attribute (everything
+	// after the payload type). Returns an empty string if there is none.
+	string get_fmtp_value(t_sdp_media_type media_type, unsigned short codec) const;
 	
 	// Get a specific parameter from fmtp, assuming the fmtp string is a list
 	// of paramter=value strings separated by semi-colons
@@ -283,6 +306,8 @@ public:
 	void set_fmtp_int_param(t_sdp_media_type media_type, unsigned short codec,
 			const string &param, int value);
 	void set_zrtp_support(t_sdp_media_type media_type);
+	void add_telephone_event(t_sdp_media_type media_type, unsigned short f,
+			unsigned rate);
 
 	// Returns a pointer to the first media stream in the list of media
 	// streams having a non-zero port value for the give media type.

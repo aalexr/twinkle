@@ -15,6 +15,12 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+%top{
+/* flex >= 2.7 renames the buffer struct for C++; keep the name the
+ * hand-written declarations in *parse_ctrl.cpp use. */
+#define YY_C_BUFFER_STATE_TAG yy_buffer_state
+}
+
 %{
 #include <cstdio>
 #include <cstring>

@@ -225,6 +225,19 @@ private:
 	
 	// Bit packing order for G,726
 	t_g726_packing		g726_packing;
+
+	// RTP dynamic payload types for AMR-NB and AMR-WB
+	unsigned short		amr_nb_payload_type;
+	unsigned short		amr_wb_payload_type;
+
+	// AMR options (RFC 4867)
+	// Offer octet-aligned instead of bandwidth-efficient mode.
+	// Incoming offers are answered in the mode they use.
+	bool			amr_octet_align;
+	// Highest speech mode to send (AMR-NB 0-7, AMR-WB 0-8). A lower
+	// value is also offered as mode-set.
+	unsigned short		amr_nb_max_mode;
+	unsigned short		amr_wb_max_mode;
 	
 	// Transport mode for DTMF
 	t_dtmf_transport	dtmf_transport;
@@ -601,6 +614,11 @@ public:
 	unsigned short get_g726_32_payload_type(void) const;
 	unsigned short get_g726_40_payload_type(void) const;
 	t_g726_packing get_g726_packing(void) const;
+	unsigned short get_amr_nb_payload_type(void) const;
+	unsigned short get_amr_wb_payload_type(void) const;
+	bool get_amr_octet_align(void) const;
+	unsigned short get_amr_nb_max_mode(void) const;
+	unsigned short get_amr_wb_max_mode(void) const;
 	t_dtmf_transport get_dtmf_transport(void) const;
 	unsigned short get_dtmf_payload_type(void) const;
 	unsigned short get_dtmf_duration(void) const;
@@ -719,6 +737,11 @@ public:
 	void set_g726_32_payload_type(unsigned short payload_type);
 	void set_g726_40_payload_type(unsigned short payload_type);
 	void set_g726_packing(t_g726_packing packing);
+	void set_amr_nb_payload_type(unsigned short payload_type);
+	void set_amr_wb_payload_type(unsigned short payload_type);
+	void set_amr_octet_align(bool b);
+	void set_amr_nb_max_mode(unsigned short mode);
+	void set_amr_wb_max_mode(unsigned short mode);
 	void set_ilbc_mode(unsigned short mode);
 	void set_dtmf_transport(t_dtmf_transport _dtmf_transport);
 	void set_dtmf_payload_type(unsigned short payload_type);

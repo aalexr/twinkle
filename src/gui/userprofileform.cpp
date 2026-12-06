@@ -68,7 +68,8 @@
 #define idxRtpIlbc	    2
 #define idxRtpSpeex	    3
 #define idxRtpG726	    4
-#define idxRtpDtmf	    5
+#define idxRtpAmr	    5
+#define idxRtpDtmf	    6
 
 // Codec labels
 #define labelCodecG711a		"G.711 A-law"
@@ -84,6 +85,8 @@
 #define labelCodecG726_32		"G.726 32 kbps"
 #define labelCodecG726_40		"G.726 40 kbps"
 #define labelCodecG729A			"G.729A"
+#define labelCodecAmrNb			"AMR-NB (8 kHz)"
+#define labelCodecAmrWb			"AMR-WB (16 kHz)"
 
 // Indices of iLBC modes
 #define idxIlbcMode20	0
@@ -185,6 +188,11 @@ void UserProfileForm::init()
 	ilbcGroupBox->hide();
     rtpAudioTabWidget->setTabEnabled(idxRtpIlbc, false);
 #endif
+#ifndef HAVE_AMR
+	// AMR
+	amrGroupBox->hide();
+    rtpAudioTabWidget->setTabEnabled(idxRtpAmr, false);
+#endif
 #ifndef HAVE_ZRTP
 	// Zrtp
 	zrtpEnabledCheckBox->setEnabled(false);
@@ -259,6 +267,10 @@ t_audio_codec UserProfileForm::label2codec(const QString &label) {
 		return CODEC_G726_40;
 	} else if (label == labelCodecG729A) {
 		return CODEC_G729A;
+	} else if (label == labelCodecAmrNb) {
+		return CODEC_AMR_NB;
+	} else if (label == labelCodecAmrWb) {
+		return CODEC_AMR_WB;
 	}
 	return CODEC_NULL;
 }
@@ -292,6 +304,10 @@ QString UserProfileForm::codec2label(t_audio_codec &codec) {
 		return labelCodecG726_40;
 	case CODEC_G729A:
 		return labelCodecG729A;
+	case CODEC_AMR_NB:
+		return labelCodecAmrNb;
+	case CODEC_AMR_WB:
+		return labelCodecAmrWb;
 	default:
 		return "";
 	}
@@ -433,6 +449,10 @@ void UserProfileForm::populate()
 #ifdef HAVE_BCG729
 	allCodecs.append(labelCodecG729A);
 #endif
+#ifdef HAVE_AMR
+	allCodecs.append(labelCodecAmrWb);
+	allCodecs.append(labelCodecAmrNb);
+#endif
 	activeCodecListBox->clear();
 	list<t_audio_codec> audio_codecs = current_profile->get_codecs();
 	for (list<t_audio_codec>::iterator i = audio_codecs.begin(); i != audio_codecs.end(); i++)
@@ -483,6 +503,13 @@ void UserProfileForm::populate()
 	g72624PayloadSpinBox->setValue(current_profile->get_g726_24_payload_type());
 	g72632PayloadSpinBox->setValue(current_profile->get_g726_32_payload_type());
 	g72640PayloadSpinBox->setValue(current_profile->get_g726_40_payload_type());
+
+	// AMR
+	amrNbPayloadSpinBox->setValue(current_profile->get_amr_nb_payload_type());
+	amrWbPayloadSpinBox->setValue(current_profile->get_amr_wb_payload_type());
+	amrNbMaxModeComboBox->setCurrentIndex(current_profile->get_amr_nb_max_mode());
+	amrWbMaxModeComboBox->setCurrentIndex(current_profile->get_amr_wb_max_mode());
+	amrOctetAlignCheckBox->setChecked(current_profile->get_amr_octet_align());
 	
 	if (current_profile->get_g726_packing() == G726_PACK_RFC3551) {
         g726PackComboBox->setCurrentIndex(idxG726PackRfc3551);
@@ -902,6 +929,14 @@ bool UserProfileForm::validateValues()
 		return false;
 	}
 	
+#ifdef HAVE_AMR
+	if (!check_dynamic_payload(amrWbPayloadSpinBox, checked_types) ||
+	    !check_dynamic_payload(amrNbPayloadSpinBox, checked_types)) {
+        rtpAudioTabWidget->setCurrentWidget(tabAmr);
+		return false;
+	}
+#endif
+
 	if (!check_dynamic_payload(dtmfPayloadTypeSpinBox, checked_types)) {
         rtpAudioTabWidget->setCurrentWidget(tabDtmf);
 		return false;
@@ -1107,6 +1142,13 @@ bool UserProfileForm::validateValues()
 	current_profile->set_g726_24_payload_type(g72624PayloadSpinBox->value());
 	current_profile->set_g726_32_payload_type(g72632PayloadSpinBox->value());
 	current_profile->set_g726_40_payload_type(g72640PayloadSpinBox->value());
+
+	// AMR
+	current_profile->set_amr_nb_payload_type(amrNbPayloadSpinBox->value());
+	current_profile->set_amr_wb_payload_type(amrWbPayloadSpinBox->value());
+	current_profile->set_amr_nb_max_mode(amrNbMaxModeComboBox->currentIndex());
+	current_profile->set_amr_wb_max_mode(amrWbMaxModeComboBox->currentIndex());
+	current_profile->set_amr_octet_align(amrOctetAlignCheckBox->isChecked());
 	
     switch (g726PackComboBox->currentIndex()) {
 	case idxG726PackRfc3551:

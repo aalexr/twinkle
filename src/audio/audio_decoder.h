@@ -48,6 +48,10 @@ extern "C" {
 }
 #endif
 
+#ifdef HAVE_AMR
+#include "amr_payload.h"
+#endif
+
 #ifdef HAVE_ILBC
 #ifndef HAVE_ILBC_CPP
 extern "C" {
@@ -241,6 +245,39 @@ private:
 	bcg729DecoderChannelContextStruct* _context;
 };
 
+#endif
+
+#ifdef HAVE_AMR
+// AMR-NB and AMR-WB (RFC 4867)
+// Mode requests (CMR) from the far end are passed on to the encoder of
+// the same session through the CMR link.
+class t_amr_audio_decoder : public t_audio_decoder {
+public:
+	enum t_mode {
+		MODE_NB,	// AMR-NB (8 kHz)
+		MODE_WB		// AMR-WB (16 kHz)
+	};
+
+private:
+	void		*_state;	// opencore-amrnb or opencore-amrwb state
+	t_mode		_mode;
+	bool		_octet_aligned;
+	t_amr_cmr_link	*_cmr_link;	// may be NULL
+
+	uint16 frame_samples(void) const;
+	void decode_frame(const uint8 *frame, int16 *pcm_buf, bool bfi);
+
+public:
+	t_amr_audio_decoder(t_mode mode, const t_amr_params &params,
+		t_amr_cmr_link *cmr_link, t_user *user_config);
+	virtual ~t_amr_audio_decoder();
+
+	virtual uint16 get_ptime(uint16 payload_size) const override;
+	virtual uint16 decode(uint8 *payload, uint16 payload_size,
+			int16 *pcm_buf, uint16 pcm_buf_size) override;
+	virtual bool valid_payload_size(uint16 payload_size, uint16 sample_buf_size) const override;
+	virtual uint16 conceal(int16 *pcm_buf, uint16 pcm_buf_size) override;
+};
 #endif
 
 #endif

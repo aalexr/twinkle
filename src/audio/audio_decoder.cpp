@@ -20,6 +20,11 @@
 #include "audio_decoder.h"
 #include "log.h"
 
+#ifdef HAVE_AMR
+#include <opencore-amrnb/interf_dec.h>
+#include <opencore-amrwb/dec_if.h>
+#endif
+
 #ifdef HAVE_ILBC
 #ifndef HAVE_ILBC_CPP
 extern "C" {
@@ -608,6 +613,116 @@ uint16 t_g729a_audio_decoder::conceal(int16 *pcm_buf, uint16 pcm_buf_size)
 	bcg729Decoder(_context, nullptr, true, pcm_buf);
 #endif
 	return 80;
+}
+
+#endif
+
+#ifdef HAVE_AMR
+
+//////////////////////////////////////////
+// class t_amr_audio_decoder
+//////////////////////////////////////////
+
+// Maximum number of frames accepted in one RTP packet (240 ms)
+#define AMR_MAX_FRAMES_PER_PACKET 12
+
+t_amr_audio_decoder::t_amr_audio_decoder(t_mode mode, const t_amr_params &params,
+		t_amr_cmr_link *cmr_link, t_user *user_config) :
+	t_audio_decoder(PTIME_AMR, true, user_config),
+	_mode(mode),
+	_octet_aligned(params.octet_aligned),
+	_cmr_link(cmr_link)
+{
+	switch (mode) {
+	case MODE_NB:
+		_codec = CODEC_AMR_NB;
+		_state = Decoder_Interface_init();
+		break;
+	case MODE_WB:
+		_codec = CODEC_AMR_WB;
+		_state = D_IF_init();
+		break;
+	default:
+		assert(false);
+	}
+}
+
+t_amr_audio_decoder::~t_amr_audio_decoder() {
+	if (_mode == MODE_NB) {
+		Decoder_Interface_exit(_state);
+	} else {
+		D_IF_exit(_state);
+	}
+}
+
+uint16 t_amr_audio_decoder::frame_samples(void) const {
+	return (_mode == MODE_WB ? AMR_WB_FRAME_SAMPLES : AMR_NB_FRAME_SAMPLES);
+}
+
+void t_amr_audio_decoder::decode_frame(const uint8 *frame, int16 *pcm_buf, bool bfi) {
+	if (_mode == MODE_NB) {
+		Decoder_Interface_Decode(_state, frame, pcm_buf, bfi ? 1 : 0);
+	} else {
+		D_IF_decode(_state, frame, pcm_buf, bfi ? 1 : _good_frame);
+	}
+}
+
+uint16 t_amr_audio_decoder::get_ptime(uint16 payload_size) const {
+	// The number of frames cannot be told from the payload size alone.
+	// Assume one frame per packet, which is what IMS uses.
+	return AMR_FRAME_MS;
+}
+
+uint16 t_amr_audio_decoder::decode(uint8 *payload, uint16 payload_size,
+		int16 *pcm_buf, uint16 pcm_buf_size)
+{
+	uint16 fs = frame_samples();
+	int max_frames = pcm_buf_size / fs;
+	if (max_frames > AMR_MAX_FRAMES_PER_PACKET) {
+		max_frames = AMR_MAX_FRAMES_PER_PACKET;
+	}
+	if (max_frames == 0) return 0;
+
+	uint8 frames[AMR_MAX_FRAMES_PER_PACKET * AMR_MAX_STORAGE_FRAME];
+	uint8 cmr;
+	int nframes = amr_unpack(_mode == MODE_WB, _octet_aligned,
+			payload, payload_size, frames, max_frames, cmr);
+	if (nframes <= 0) {
+		log_file->write_report("Malformed AMR payload",
+			"t_amr_audio_decoder::decode", LOG_NORMAL, LOG_DEBUG);
+		return 0;
+	}
+
+	// Pass the far end's mode request on to our encoder
+	if (_cmr_link) _cmr_link->set(cmr);
+
+	for (int i = 0; i < nframes; i++) {
+		decode_frame(frames + i * AMR_MAX_STORAGE_FRAME, pcm_buf + i * fs, false);
+	}
+
+	return nframes * fs;
+}
+
+bool t_amr_audio_decoder::valid_payload_size(uint16 payload_size, uint16 sample_buf_size) const {
+	// At least a CMR and a ToC octet. The full check happens when the
+	// payload is unpacked in decode().
+	return payload_size >= 2 && sample_buf_size >= frame_samples();
+}
+
+uint16 t_amr_audio_decoder::conceal(int16 *pcm_buf, uint16 pcm_buf_size) {
+	uint16 fs = frame_samples();
+	if (pcm_buf_size < fs) return 0;
+
+	// Feed the decoder a lost frame so its own concealment kicks in.
+	uint8 frame[AMR_MAX_STORAGE_FRAME] = {};
+	if (_mode == MODE_WB) {
+		frame[0] = AMR_STORAGE_HEADER(AMR_WB_FT_SPEECH_LOST, 0);
+	} else {
+		frame[0] = AMR_STORAGE_HEADER(AMR_FT_NO_DATA, 0);
+	}
+	decode_frame(frame, pcm_buf, true);
+
+	return fs;
 }
 
 #endif

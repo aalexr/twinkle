@@ -22,6 +22,7 @@ CMAKE_DEPENDENT_OPTION(WITH_DBUS "Enable use of QtDBus (GUI only)" ON "WITH_QT5"
 CMAKE_DEPENDENT_OPTION(WITH_AKONADI "Enable Akonadi support" OFF WITH_QT5 OFF)
 OPTION(WITH_G729		"Enable G.729A support" OFF)
 OPTION(WITH_GSM			"Use external GSM library" OFF)
+OPTION(WITH_AMR			"Enable AMR-NB and AMR-WB codecs" OFF)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake")
 
@@ -191,6 +192,19 @@ if (WITH_GSM)
 		message(FATAL_ERROR "gsm not found!")
 	endif (GSM_FOUND)
 endif (WITH_GSM)
+
+if (WITH_AMR)
+	find_package(Amr)
+
+	if (AMR_FOUND)
+		message(STATUS "AMR OK")
+		set(HAVE_AMR TRUE)
+
+		include_directories(${AMR_INCLUDE_DIRS})
+	else (AMR_FOUND)
+		message(FATAL_ERROR "AMR libraries not found! (need opencore-amr and vo-amrwbenc)")
+	endif (AMR_FOUND)
+endif (WITH_AMR)
 
 check_include_file(unistd.h HAVE_UNISTD_H)
 check_include_file(linux/types.h HAVE_LINUX_TYPES_H)
