@@ -26,6 +26,7 @@ unsigned short audio_sample_rate(t_audio_codec codec) {
 	case CODEC_SPEEX_NB:
 	case CODEC_ILBC:
 	case CODEC_G729A:
+	case CODEC_AMR_NB:
 	case CODEC_G726_16:
 	case CODEC_G726_24:
 	case CODEC_G726_32:
@@ -34,6 +35,7 @@ unsigned short audio_sample_rate(t_audio_codec codec) {
 		return 8000;
 	case CODEC_G722:
 	case CODEC_SPEEX_WB:
+	case CODEC_AMR_WB:
 		return 16000;
 	case CODEC_SPEEX_UWB:
 		return 32000;
@@ -61,6 +63,11 @@ bool is_speex_codec(t_audio_codec codec) {
 	return (codec == CODEC_SPEEX_NB ||
 		codec == CODEC_SPEEX_WB ||
 		codec == CODEC_SPEEX_UWB);
+}
+
+bool is_amr_codec(t_audio_codec codec) {
+	return (codec == CODEC_AMR_NB ||
+		codec == CODEC_AMR_WB);
 }
 
 int resample(short *input_buf, int input_len, int input_sample_rate,

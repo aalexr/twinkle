@@ -2236,6 +2236,8 @@ string t_userintf::format_codec(t_audio_codec codec) const {
 	case CODEC_G726_32:	return "g726-32";
 	case CODEC_G726_40:	return "g726-40";
 	case CODEC_G729A: return "g729a";
+	case CODEC_AMR_NB:	return "amr-nb";
+	case CODEC_AMR_WB:	return "amr-wb";
 	default:		return "???";
 	}
 }

@@ -50,6 +50,8 @@
 #define SDP_RTPMAP_G726_32	"G726-32/8000"
 #define SDP_RTPMAP_G726_40	"G726-40/8000"
 #define SDP_RTPMAP_G729A	"G729/8000"
+#define SDP_RTPMAP_AMR_NB	"AMR/8000"
+#define SDP_RTPMAP_AMR_WB	"AMR-WB/16000"
 #define SDP_RTPMAP_TELEPHONE_EV	"telephone-event/8000"
 
 // Audio codec names
@@ -64,6 +66,8 @@
 #define SDP_AC_NAME_G726_32		"G726-32"
 #define SDP_AC_NAME_G726_40		"G726-40"
 #define SDP_AC_NAME_G729		"G729"
+#define SDP_AC_NAME_AMR_NB		"AMR"
+#define SDP_AC_NAME_AMR_WB		"AMR-WB"
 #define SDP_AC_NAME_TELEPHONE_EV	"telephone-event"
 
 // Check on fmtp parameter values
