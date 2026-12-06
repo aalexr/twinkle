@@ -243,4 +243,32 @@ private:
 
 #endif
 
+#ifdef HAVE_AMR
+// AMR-NB and AMR-WB (RFC 4867, octet-aligned mode)
+class t_amr_audio_decoder : public t_audio_decoder {
+public:
+	enum t_mode {
+		MODE_NB,	// AMR-NB (8 kHz)
+		MODE_WB		// AMR-WB (16 kHz)
+	};
+
+private:
+	void		*_state;	// opencore-amrnb or opencore-amrwb state
+	t_mode		_mode;
+
+	uint16 frame_samples(void) const;
+	void decode_frame(const uint8 *frame, int16 *pcm_buf, bool bfi);
+
+public:
+	t_amr_audio_decoder(t_mode mode, t_user *user_config);
+	virtual ~t_amr_audio_decoder();
+
+	virtual uint16 get_ptime(uint16 payload_size) const override;
+	virtual uint16 decode(uint8 *payload, uint16 payload_size,
+			int16 *pcm_buf, uint16 pcm_buf_size) override;
+	virtual bool valid_payload_size(uint16 payload_size, uint16 sample_buf_size) const override;
+	virtual uint16 conceal(int16 *pcm_buf, uint16 pcm_buf_size) override;
+};
+#endif
+
 #endif

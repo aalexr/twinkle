@@ -16,8 +16,15 @@
 */
 
 #include <cassert>
+#include <cstring>
 #include <iostream>
 #include "audio_encoder.h"
+
+#ifdef HAVE_AMR
+#include <opencore-amrnb/interf_enc.h>
+#include <vo-amrwbenc/enc_if.h>
+#include "amr_payload.h"
+#endif
 
 #ifdef HAVE_ILBC
 #ifndef HAVE_ILBC_CPP
@@ -507,6 +514,75 @@ uint16 t_g729a_audio_encoder::encode(int16 *sample_buf, uint16 nsamples,
 	}
 
 	return nsamples / 8;
+}
+
+#endif
+
+#ifdef HAVE_AMR
+
+//////////////////////////////////////////
+// class t_amr_audio_encoder
+//////////////////////////////////////////
+
+t_amr_audio_encoder::t_amr_audio_encoder(uint16 payload_id, uint16 ptime,
+		t_mode mode, t_user *user_config) :
+	t_audio_encoder(payload_id, PTIME_AMR, user_config),
+	_mode(mode)
+{
+	// Only one frame per packet is supported, so ptime is always 20 ms.
+	// TODO: take the mode from the user profile and the SDP mode-set.
+	switch (mode) {
+	case MODE_NB:
+		_codec = CODEC_AMR_NB;
+		_speech_mode = AMR_NB_MAX_MODE;
+		_state = Encoder_Interface_init(0);
+		break;
+	case MODE_WB:
+		_codec = CODEC_AMR_WB;
+		_speech_mode = AMR_WB_MAX_MODE;
+		_state = E_IF_init();
+		break;
+	default:
+		assert(false);
+	}
+
+	// CMR + ToC + largest frame
+	_max_payload_size = 2 + amr_frame_bytes(mode == MODE_WB, _speech_mode);
+}
+
+t_amr_audio_encoder::~t_amr_audio_encoder() {
+	if (_mode == MODE_NB) {
+		Encoder_Interface_exit(_state);
+	} else {
+		E_IF_exit(_state);
+	}
+}
+
+uint16 t_amr_audio_encoder::encode(int16 *sample_buf, uint16 nsamples,
+		uint8 *payload, uint16 payload_size, bool &silence)
+{
+	bool wideband = (_mode == MODE_WB);
+	assert(nsamples == (wideband ? AMR_WB_FRAME_SAMPLES : AMR_NB_FRAME_SAMPLES));
+
+	silence = false;
+
+	uint8 frame[AMR_MAX_STORAGE_FRAME];
+	int frame_len;
+	if (wideband) {
+		frame_len = E_IF_encode(_state, _speech_mode, sample_buf, frame, 0);
+	} else {
+		// The opencore AMR-NB encoder scales the speech buffer in
+		// place, despite its const prototype. Encode a copy so the
+		// caller's samples stay intact.
+		int16 speech[AMR_NB_FRAME_SAMPLES];
+		memcpy(speech, sample_buf, sizeof(speech));
+		frame_len = Encoder_Interface_Encode(_state,
+				static_cast<enum Mode>(_speech_mode), speech, frame, 0);
+	}
+	if (frame_len <= 0) return 0;
+
+	return amr_pack_octet_aligned(wideband, AMR_CMR_NONE,
+			frame, frame_len, payload, payload_size);
 }
 
 #endif

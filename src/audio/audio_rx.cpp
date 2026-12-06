@@ -352,6 +352,18 @@ t_audio_rx::t_audio_rx(t_audio_session *_audio_session,
 		MEMMAN_NEW(audio_encoder);
 		break;
 #endif
+#ifdef HAVE_AMR
+	case CODEC_AMR_NB:
+		audio_encoder = new t_amr_audio_encoder(_payload_id, _ptime,
+				t_amr_audio_encoder::MODE_NB, user_config);
+		MEMMAN_NEW(audio_encoder);
+		break;
+	case CODEC_AMR_WB:
+		audio_encoder = new t_amr_audio_encoder(_payload_id, _ptime,
+				t_amr_audio_encoder::MODE_WB, user_config);
+		MEMMAN_NEW(audio_encoder);
+		break;
+#endif
 	default:
 		assert(false);
 	}

@@ -220,4 +220,29 @@ private:
 
 #endif
 
+#ifdef HAVE_AMR
+// AMR-NB and AMR-WB (RFC 4867, octet-aligned mode)
+// One 20 ms frame per RTP packet.
+class t_amr_audio_encoder : public t_audio_encoder {
+public:
+	enum t_mode {
+		MODE_NB,	// AMR-NB (8 kHz)
+		MODE_WB		// AMR-WB (16 kHz)
+	};
+
+private:
+	void		*_state;	// opencore-amrnb or vo-amrwbenc state
+	t_mode		_mode;
+	int		_speech_mode;	// AMR codec mode (bit rate) to encode with
+
+public:
+	t_amr_audio_encoder(uint16 payload_id, uint16 ptime, t_mode mode,
+		t_user *user_config);
+	virtual ~t_amr_audio_encoder();
+
+	virtual uint16 encode(int16 *sample_buf, uint16 nsamples,
+			uint8 *payload, uint16 payload_size, bool &silence);
+};
+#endif
+
 #endif

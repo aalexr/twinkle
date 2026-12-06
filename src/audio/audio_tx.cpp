@@ -118,6 +118,15 @@ t_audio_tx::t_audio_tx(t_audio_session *_audio_session,
 			_ptime, user_config);
 	MEMMAN_NEW(map_audio_decoder[CODEC_G729A]);
 #endif
+#ifdef HAVE_AMR
+	map_audio_decoder[CODEC_AMR_NB] = new t_amr_audio_decoder(
+			t_amr_audio_decoder::MODE_NB, user_config);
+	MEMMAN_NEW(map_audio_decoder[CODEC_AMR_NB]);
+
+	map_audio_decoder[CODEC_AMR_WB] = new t_amr_audio_decoder(
+			t_amr_audio_decoder::MODE_WB, user_config);
+	MEMMAN_NEW(map_audio_decoder[CODEC_AMR_WB]);
+#endif
 
 	ptime = map_audio_decoder[codec]->get_default_ptime();
 
