@@ -24,3 +24,8 @@ set(LIBTWINKLE_GSM-SRCS
 )
 
 add_library(libtwinkle-gsm OBJECT ${LIBTWINKLE_GSM-SRCS})
+
+# This (third-party) code uses the `register` storage class specifier, which
+# was removed in C++17, so keep compiling it as C++11 even when the rest of
+# Twinkle uses C++17 for Qt 6.
+set_target_properties(libtwinkle-gsm PROPERTIES CXX_STANDARD 11)
