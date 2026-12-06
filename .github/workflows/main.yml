@@ -27,12 +27,15 @@ env:
   # Additional packages required by default builds -- can be overridden by
   # matrix.packages
   #  (gettext is explitly added due to LP #1932371)
+  #  (libgl-dev is needed by Qt6Gui's CMake config, but qt6-base-dev only
+  #  pulls it in starting with Ubuntu 24.04)
   PACKAGES: >
     gettext
     libasound2-dev
     libgsm1-dev
     libspeex-dev
     libspeexdsp-dev
+    libgl-dev
     qt6-base-dev
     qt6-declarative-dev
     qt6-tools-dev
@@ -53,6 +56,8 @@ jobs:
     runs-on: ${{ matrix.os || 'ubuntu-latest' }}
 
     strategy:
+      # Let every build finish, so one failure does not hide the others
+      fail-fast: false
       matrix:
         include:
           # Each entry in this list represents a combination of OS, compiler
