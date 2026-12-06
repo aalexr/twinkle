@@ -22,6 +22,7 @@
 #include <string>
 #include "audio_rx.h"
 #include "audio_tx.h"
+#include "amr_payload.h"
 #include "session.h"
 #include "twinkle_rtp_session.h"
 #include "threads/thread.h"
@@ -58,6 +59,13 @@ private:
 
 	t_audio_codec	codec;
 	unsigned short	ptime;	// in milliseconds
+
+	// Negotiated AMR parameters (only used for AMR codecs)
+	t_amr_params	amr_params;
+
+	// Passes the far end's AMR mode requests from the decoder (tx)
+	// to the encoder (rx).
+	t_amr_cmr_link	amr_cmr_link;
 
 	t_thread	*thr_audio_rx; // recording thread
 	t_thread	*thr_audio_tx; // playing thread
@@ -106,7 +114,8 @@ public:
 			t_audio_codec _codec, unsigned short _ptime,
 			const map<unsigned short, t_audio_codec> &recv_payload2ac,
 			const map<t_audio_codec, unsigned short> &send_ac2payload,
-			bool encrypt);
+			bool encrypt,
+			const t_amr_params &_amr_params = t_amr_params());
 
 	~t_audio_session();
 
@@ -171,7 +180,9 @@ public:
 	void set_echo_captured_last(bool value);
 	SpeexEchoState *get_speex_echo_state(void);
 #endif
-	
+
+	const t_amr_params &get_amr_params(void) const;
+	t_amr_cmr_link *get_amr_cmr_link(void);
 };
 
 // Main functions for rx and tx threads

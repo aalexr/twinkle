@@ -47,6 +47,10 @@ extern "C" {
 }
 #endif
 
+#ifdef HAVE_AMR
+#include "amr_payload.h"
+#endif
+
 #ifdef HAVE_ILBC
 #ifndef HAVE_ILBC_CPP
 extern "C" {
@@ -221,8 +225,10 @@ private:
 #endif
 
 #ifdef HAVE_AMR
-// AMR-NB and AMR-WB (RFC 4867, octet-aligned mode)
-// One 20 ms frame per RTP packet.
+// AMR-NB and AMR-WB (RFC 4867)
+// One 20 ms frame per RTP packet. The encoder follows the far end's
+// mode requests (CMR), received by the decoder of the same session,
+// within the negotiated mode set.
 class t_amr_audio_encoder : public t_audio_encoder {
 public:
 	enum t_mode {
@@ -231,12 +237,15 @@ public:
 	};
 
 private:
-	void		*_state;	// opencore-amrnb or vo-amrwbenc state
-	t_mode		_mode;
-	int		_speech_mode;	// AMR codec mode (bit rate) to encode with
+	void			*_state;	// opencore-amrnb or vo-amrwbenc state
+	t_mode			_mode;
+	bool			_octet_aligned;
+	t_amr_mode_control	_mode_control;
+	const t_amr_cmr_link	*_cmr_link;	// may be NULL
 
 public:
 	t_amr_audio_encoder(uint16 payload_id, uint16 ptime, t_mode mode,
+		const t_amr_params &params, const t_amr_cmr_link *cmr_link,
 		t_user *user_config);
 	virtual ~t_amr_audio_encoder();
 

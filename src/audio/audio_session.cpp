@@ -143,7 +143,8 @@ t_audio_session::t_audio_session(t_session *_session,
 		t_audio_codec _codec, unsigned short _ptime,
 		const map<unsigned short, t_audio_codec> &recv_payload2ac,
 		const map<t_audio_codec, unsigned short> &send_ac2payload,
-		bool encrypt)
+		bool encrypt, const t_amr_params &_amr_params) :
+	amr_params(_amr_params)
 {
 	valid = false;
 
@@ -673,4 +674,12 @@ void *main_audio_rx(void *arg) {
 void *main_audio_tx(void *arg) {
 	_audio_session->audio_tx->run();
 	return NULL;
+}
+
+const t_amr_params &t_audio_session::get_amr_params(void) const {
+	return amr_params;
+}
+
+t_amr_cmr_link *t_audio_session::get_amr_cmr_link(void) {
+	return &amr_cmr_link;
 }

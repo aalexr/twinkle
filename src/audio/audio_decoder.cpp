@@ -23,7 +23,6 @@
 #ifdef HAVE_AMR
 #include <opencore-amrnb/interf_dec.h>
 #include <opencore-amrwb/dec_if.h>
-#include "amr_payload.h"
 #endif
 
 #ifdef HAVE_ILBC
@@ -627,9 +626,12 @@ uint16 t_g729a_audio_decoder::conceal(int16 *pcm_buf, uint16 pcm_buf_size)
 // Maximum number of frames accepted in one RTP packet (240 ms)
 #define AMR_MAX_FRAMES_PER_PACKET 12
 
-t_amr_audio_decoder::t_amr_audio_decoder(t_mode mode, t_user *user_config) :
+t_amr_audio_decoder::t_amr_audio_decoder(t_mode mode, const t_amr_params &params,
+		t_amr_cmr_link *cmr_link, t_user *user_config) :
 	t_audio_decoder(PTIME_AMR, true, user_config),
-	_mode(mode)
+	_mode(mode),
+	_octet_aligned(params.octet_aligned),
+	_cmr_link(cmr_link)
 {
 	switch (mode) {
 	case MODE_NB:
@@ -683,7 +685,7 @@ uint16 t_amr_audio_decoder::decode(uint8 *payload, uint16 payload_size,
 
 	uint8 frames[AMR_MAX_FRAMES_PER_PACKET * AMR_MAX_STORAGE_FRAME];
 	uint8 cmr;
-	int nframes = amr_unpack_octet_aligned(_mode == MODE_WB,
+	int nframes = amr_unpack(_mode == MODE_WB, _octet_aligned,
 			payload, payload_size, frames, max_frames, cmr);
 	if (nframes <= 0) {
 		log_file->write_report("Malformed AMR payload",
@@ -691,7 +693,8 @@ uint16 t_amr_audio_decoder::decode(uint8 *payload, uint16 payload_size,
 		return 0;
 	}
 
-	// TODO: act on the CMR (codec mode request) from the far end.
+	// Pass the far end's mode request on to our encoder
+	if (_cmr_link) _cmr_link->set(cmr);
 
 	for (int i = 0; i < nframes; i++) {
 		decode_frame(frames + i * AMR_MAX_STORAGE_FRAME, pcm_buf + i * fs, false);

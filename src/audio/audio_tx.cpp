@@ -120,11 +120,13 @@ t_audio_tx::t_audio_tx(t_audio_session *_audio_session,
 #endif
 #ifdef HAVE_AMR
 	map_audio_decoder[CODEC_AMR_NB] = new t_amr_audio_decoder(
-			t_amr_audio_decoder::MODE_NB, user_config);
+			t_amr_audio_decoder::MODE_NB, audio_session->get_amr_params(),
+			audio_session->get_amr_cmr_link(), user_config);
 	MEMMAN_NEW(map_audio_decoder[CODEC_AMR_NB]);
 
 	map_audio_decoder[CODEC_AMR_WB] = new t_amr_audio_decoder(
-			t_amr_audio_decoder::MODE_WB, user_config);
+			t_amr_audio_decoder::MODE_WB, audio_session->get_amr_params(),
+			audio_session->get_amr_cmr_link(), user_config);
 	MEMMAN_NEW(map_audio_decoder[CODEC_AMR_WB]);
 #endif
 
