@@ -8,7 +8,8 @@ audio through to IMS without transcoding (end-to-end HD voice).
 ## Current state (as of 2026-12-06)
 
 Branch `amr-wb`. All seven planned steps are implemented and tested
-between two Twinkles. **Not yet tested against the real gateway or IMS.**
+between two Twinkles, and in real calls through the vowifi-gateway (see
+"Tested with the gateway" below).
 
 | Commit | Content |
 |---|---|
@@ -92,18 +93,33 @@ sip_transport=tcp
 Use TCP: IMS SDPs and headers can make SIP messages larger than a UDP
 datagram should carry.
 
-### Remaining test (needs the real gateway)
+### Tested with the gateway (2026-12-06)
 
-1. Call from Twinkle through the gateway to a phone on IMS (and the other
-   way round). Check with `core show channels verbose` / the call log
-   that both legs use AMR-WB and no transcoding path is set up.
+- Outgoing call from Twinkle to a mobile on IMS: the gateway answered
+  AMR-WB (PT 106, `mode-change-capability=2;max-red=0`) first, and Twinkle
+  used it.
+- Incoming call from an iPhone on IMS: the gateway offered AMR-WB on PT 98
+  (`mode-change-capability=2`). Twinkle answered `98 101` (AMR-WB,
+  bandwidth-efficient, telephone-event/16000).
+- Both calls sounded HD at both ends.
+- Twinkle talks UDP to a proxy at 192.168.178.44:5060, which reaches
+  Asterisk over TCP (port 5090). Large IMS messages have caused no trouble
+  so far.
+- "Audio rx: sound capture failed, Status: -1" appears at every hangup, for
+  G.711 too: it is teardown noise, not an AMR problem.
+- Pitfall: a profile created before AMR has no `amr-wb` in `codecs=`, and
+  then the gateway picks G.711. Add it at the front of the list.
+
+### Still open (optional)
+
+1. Confirm the gateway does not transcode: during a call,
+   `core show channel <name>` should show amrwb on both legs.
 2. Capture a pcap on the gateway (SIP and RTP of both legs). In Wireshark,
    set the AMR dissector to bandwidth-efficient and register the dynamic PT
    (Decode As → RTP, then AMR-WB). Check the ToC frame types match the
    mode-set and the CMR the IMS side sends.
-3. Check the fmtp the IMS side offers (often `mode-change-capability=2;
-   max-red=0`, sometimes a restricted `mode-set`) and whether the gateway
-   rewrites it towards Twinkle.
+3. The gateway offered no `mode-set` towards Twinkle in these calls. Check
+   whether a call where IMS restricts the mode-set passes it on.
 4. DTMF to an IVR: check telephone-event/16000 reaches IMS, or that
    `auto_info` falls back to SIP INFO.
 
