@@ -132,7 +132,7 @@
                <string/>
               </property>
               <property name="icon">
-               <iconset resource="icons.qrc">
+               <iconset theme="x-office-address-book" resource="icons.qrc">
                 <normaloff>:/icons/images/kontact_contacts.png</normaloff>:/icons/images/kontact_contacts.png</iconset>
               </property>
               <property name="shortcut">
@@ -1164,7 +1164,7 @@
   </widget>
   <action name="fileExitAction">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="application-exit" resource="icons.qrc">
      <normaloff>:/icons/images/exit.png</normaloff>:/icons/images/exit.png</iconset>
    </property>
    <property name="text">
@@ -1182,7 +1182,7 @@
   </action>
   <action name="helpAboutAction">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="help-about" resource="icons.qrc">
      <normaloff>:/icons/images/twinkle16.png</normaloff>:/icons/images/twinkle16.png</iconset>
    </property>
    <property name="text">
@@ -1200,7 +1200,7 @@
   </action>
   <action name="callInvite">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="call-start" resource="icons.qrc">
      <normaloff>:/icons/images/invite.png</normaloff>:/icons/images/invite.png</iconset>
    </property>
    <property name="text">
@@ -1221,7 +1221,7 @@
   </action>
   <action name="callAnswer">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="call-incoming" resource="icons.qrc">
      <normaloff>:/icons/images/answer.png</normaloff>:/icons/images/answer.png</iconset>
    </property>
    <property name="text">
@@ -1242,7 +1242,7 @@
   </action>
   <action name="callBye">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="call-stop" resource="icons.qrc">
      <normaloff>:/icons/images/bye.png</normaloff>:/icons/images/bye.png</iconset>
    </property>
    <property name="text">
@@ -1263,7 +1263,7 @@
   </action>
   <action name="callReject">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="dialog-cancel" resource="icons.qrc">
      <normaloff>:/icons/images/reject.png</normaloff>:/icons/images/reject.png</iconset>
    </property>
    <property name="text">
@@ -1287,7 +1287,7 @@
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="media-playback-pause" resource="icons.qrc">
      <normaloff>:/icons/images/hold.png</normaloff>:/icons/images/hold.png</iconset>
    </property>
    <property name="text">
@@ -1305,7 +1305,7 @@
   </action>
   <action name="callRedirect">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="mail-forward" resource="icons.qrc">
      <normaloff>:/icons/images/redirect.png</normaloff>:/icons/images/redirect.png</iconset>
    </property>
    <property name="text">
@@ -1323,7 +1323,7 @@
   </action>
   <action name="callDTMF">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="input-dialpad" resource="icons.qrc">
      <normaloff>:/icons/images/dtmf.png</normaloff>:/icons/images/dtmf.png</iconset>
    </property>
    <property name="text">
@@ -1341,7 +1341,7 @@
   </action>
   <action name="regRegister">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="network-connect" resource="icons.qrc">
      <normaloff>:/icons/images/twinkle16.png</normaloff>:/icons/images/twinkle16.png</iconset>
    </property>
    <property name="text">
@@ -1356,7 +1356,7 @@
   </action>
   <action name="regDeregister">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="network-disconnect" resource="icons.qrc">
      <normaloff>:/icons/images/twinkle16-disabled.png</normaloff>:/icons/images/twinkle16-disabled.png</iconset>
    </property>
    <property name="text">
@@ -1374,7 +1374,7 @@
   </action>
   <action name="regShow">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="view-list-details" resource="icons.qrc">
      <normaloff>:/icons/images/reg-query.png</normaloff>:/icons/images/reg-query.png</iconset>
    </property>
    <property name="text">
@@ -1406,7 +1406,7 @@
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="notifications-disabled" resource="icons.qrc">
      <normaloff>:/icons/images/cancel.png</normaloff>:/icons/images/cancel.png</iconset>
    </property>
    <property name="text">
@@ -1421,7 +1421,7 @@
   </action>
   <action name="serviceRedirection">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="mail-forward" resource="icons.qrc">
      <normaloff>:/icons/images/cf.png</normaloff>:/icons/images/cf.png</iconset>
    </property>
    <property name="text">
@@ -1436,7 +1436,7 @@
   </action>
   <action name="callRedial">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="view-refresh" resource="icons.qrc">
      <normaloff>:/icons/images/redial.png</normaloff>:/icons/images/redial.png</iconset>
    </property>
    <property name="text">
@@ -1472,7 +1472,7 @@
   </action>
   <action name="editUserProfileAction">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="user-identity" resource="icons.qrc">
      <normaloff>:/icons/images/penguin-small.png</normaloff>:/icons/images/penguin-small.png</iconset>
    </property>
    <property name="text">
@@ -1487,7 +1487,7 @@
   </action>
   <action name="callConference">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="system-users" resource="icons.qrc">
      <normaloff>:/icons/images/conference.png</normaloff>:/icons/images/conference.png</iconset>
    </property>
    <property name="text">
@@ -1508,7 +1508,7 @@
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="microphone-sensitivity-muted" resource="icons.qrc">
      <normaloff>:/icons/images/mute.png</normaloff>:/icons/images/mute.png</iconset>
    </property>
    <property name="text">
@@ -1529,7 +1529,7 @@
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="call-outgoing" resource="icons.qrc">
      <normaloff>:/icons/images/transfer.png</normaloff>:/icons/images/transfer.png</iconset>
    </property>
    <property name="text">
@@ -1547,7 +1547,7 @@
   </action>
   <action name="editSysSettingsAction">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="configure" resource="icons.qrc">
      <normaloff>:/icons/images/settings.png</normaloff>:/icons/images/settings.png</iconset>
    </property>
    <property name="text">
@@ -1573,7 +1573,7 @@
   </action>
   <action name="regDeregisterAll">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="network-disconnect" resource="icons.qrc">
      <normaloff>:/icons/images/twinkle16-disabled.png</normaloff>:/icons/images/twinkle16-disabled.png</iconset>
    </property>
    <property name="text">
@@ -1594,7 +1594,7 @@
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="call-incoming" resource="icons.qrc">
      <normaloff>:/icons/images/auto_answer.png</normaloff>:/icons/images/auto_answer.png</iconset>
    </property>
    <property name="text">
@@ -1609,7 +1609,7 @@
   </action>
   <action name="viewLogAction">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="text-x-log" resource="icons.qrc">
      <normaloff>:/icons/images/log_small.png</normaloff>:/icons/images/log_small.png</iconset>
    </property>
    <property name="text">
@@ -1624,7 +1624,7 @@
   </action>
   <action name="viewCall_HistoryAction">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="view-history" resource="icons.qrc">
      <normaloff>:/icons/images/missed.png</normaloff>:/icons/images/missed.png</iconset>
    </property>
    <property name="text">
@@ -1642,7 +1642,7 @@
   </action>
   <action name="fileChangeUserAction">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="system-switch-user" resource="icons.qrc">
      <normaloff>:/icons/images/penguin-small.png</normaloff>:/icons/images/penguin-small.png</iconset>
    </property>
    <property name="text">
@@ -1660,7 +1660,7 @@
   </action>
   <action name="helpWhats_ThisAction">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="help-whatsthis" resource="icons.qrc">
      <normaloff>:/icons/images/contexthelp.png</normaloff>:/icons/images/contexthelp.png</iconset>
    </property>
    <property name="text">
@@ -1695,7 +1695,7 @@
   </action>
   <action name="servicesVoice_mailAction">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="call-voicemail" resource="icons.qrc">
      <normaloff>:/icons/images/mwi_none16.png</normaloff>:/icons/images/mwi_none16.png</iconset>
    </property>
    <property name="text">
@@ -1716,7 +1716,7 @@
   </action>
   <action name="actionSendMsg">
    <property name="icon">
-    <iconset resource="icons.qrc">
+    <iconset theme="dialog-messages" resource="icons.qrc">
      <normaloff>:/icons/images/message.png</normaloff>:/icons/images/message.png</iconset>
    </property>
    <property name="text">

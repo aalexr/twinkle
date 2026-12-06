@@ -70,18 +70,15 @@ void SrvRedirectForm::init()
 	getAddressForm = 0;
 	
 	// Set toolbutton icons for disabled options.
-	QIcon i;
-    i = addrAlways1ToolButton->icon();
-    i.addPixmap(QPixmap(":/icons/images/kontact_contacts-disabled.png"), QIcon::Disabled);
-    addrAlways1ToolButton->setIcon(i);
-    addrAlways2ToolButton->setIcon(i);
-    addrAlways3ToolButton->setIcon(i);
-    addrBusy1ToolButton->setIcon(i);
-    addrBusy2ToolButton->setIcon(i);
-    addrBusy3ToolButton->setIcon(i);
-    addrNoanswer1ToolButton->setIcon(i);
-    addrNoanswer2ToolButton->setIcon(i);
-    addrNoanswer3ToolButton->setIcon(i);
+	setDisabledIcon(addrAlways1ToolButton, "kontact_contacts-disabled.png");
+	setDisabledIcon(addrAlways2ToolButton, "kontact_contacts-disabled.png");
+	setDisabledIcon(addrAlways3ToolButton, "kontact_contacts-disabled.png");
+	setDisabledIcon(addrBusy1ToolButton, "kontact_contacts-disabled.png");
+	setDisabledIcon(addrBusy2ToolButton, "kontact_contacts-disabled.png");
+	setDisabledIcon(addrBusy3ToolButton, "kontact_contacts-disabled.png");
+	setDisabledIcon(addrNoanswer1ToolButton, "kontact_contacts-disabled.png");
+	setDisabledIcon(addrNoanswer2ToolButton, "kontact_contacts-disabled.png");
+	setDisabledIcon(addrNoanswer3ToolButton, "kontact_contacts-disabled.png");
 }
 
 void SrvRedirectForm::destroy()

@@ -55,7 +55,7 @@
          <string/>
         </property>
         <property name="icon">
-         <iconset resource="icons.qrc">
+         <iconset theme="x-office-address-book" resource="icons.qrc">
           <normaloff>:/icons/images/kontact_contacts.png</normaloff>:/icons/images/kontact_contacts.png</iconset>
         </property>
         <property name="shortcut">

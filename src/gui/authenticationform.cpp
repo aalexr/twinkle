@@ -16,6 +16,7 @@
 */
 
 #include "authenticationform.h"
+#include "themeicon.h"
 /*
  *  Constructs a AuthenticationForm as a child of 'parent', with the
  *  name 'name' and widget flags set to 'f'.
@@ -28,6 +29,7 @@ AuthenticationForm::AuthenticationForm(QWidget* parent)
 {
 	setupUi(this);
 
+	authIconTextLabel->setPixmap(themePixmap("dialog-password", "password.png"));
 }
 
 /*

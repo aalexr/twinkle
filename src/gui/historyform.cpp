@@ -21,6 +21,7 @@
 */
 
 #include "call_history.h"
+#include "themeicon.h"
 #include "util.h"
 #include "gui.h"
 #include "qicon.h"
@@ -90,18 +91,18 @@ void HistoryForm::init()
 	
 	timeLastViewed = phone->get_startup_time();
 	
-	QIcon inviteIcon(QPixmap(":/icons/images/invite.png"));
-	QIcon deleteIcon(QPixmap(":/icons/images/editdelete.png"));
+	QIcon inviteIcon = themeIcon("call-start", "invite.png");
+	QIcon deleteIcon = themeIcon("edit-delete", "editdelete.png");
     histPopupMenu = new QMenu(this);
 	
     itemCall = histPopupMenu->addAction(inviteIcon, tr("Call..."), this, SLOT(call()));
     histPopupMenu->addAction(deleteIcon, tr("Delete"), this, SLOT(deleteEntry()));
 
-    m_pixmapIn = QPixmap(":/icons/images/1leftarrow-yellow.png");
-    m_pixmapOut = QPixmap(":/icons/images/1rightarrow.png");
+    m_pixmapIn = themePixmap("call-incoming", "1leftarrow-yellow.png");
+    m_pixmapOut = themePixmap("call-outgoing", "1rightarrow.png");
 
-    m_pixmapOk = QPixmap(":/icons/images/ok.png");
-    m_pixmapCancel = QPixmap(":/icons/images/cancel.png");
+    m_pixmapOk = themePixmap("dialog-ok", "ok.png");
+    m_pixmapCancel = themePixmap("dialog-cancel", "cancel.png");
 }
 
 void HistoryForm::destroy()

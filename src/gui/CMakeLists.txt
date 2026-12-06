@@ -109,6 +109,7 @@ set(TWINKLE_GUI-SRCS
 	osd.cpp
 	incoming_call_popup.cpp
 	idlesession_manager.cpp
+	themeicon.cpp
 
 	${twinkle_OBJS}
 	${twinkle_UIS}

@@ -16,6 +16,7 @@
 */
 
 #include "buddylistview.h"
+#include "themeicon.h"
 
 #include "gui.h"
 
@@ -29,22 +30,22 @@
 void AbstractBLVItem::set_icon(t_presence_state::t_basic_state state) {
 	switch (state) {
 	case t_presence_state::ST_BASIC_UNKNOWN:
-        setData(0, Qt::DecorationRole, QPixmap(":/icons/images/presence_unknown.png"));
+        setData(0, Qt::DecorationRole, themeIcon("dialog-question", "presence_unknown.png"));
 		break;
 	case t_presence_state::ST_BASIC_CLOSED:
-        setData(0, Qt::DecorationRole, QPixmap(":/icons/images/presence_offline.png"));
+        setData(0, Qt::DecorationRole, themeIcon("user-offline", "presence_offline.png"));
 		break;
 	case t_presence_state::ST_BASIC_OPEN:
-        setData(0, Qt::DecorationRole, QPixmap(":/icons/images/presence_online.png"));
+        setData(0, Qt::DecorationRole, themeIcon("user-online", "presence_online.png"));
 		break;
 	case t_presence_state::ST_BASIC_FAILED:
-        setData(0, Qt::DecorationRole, QPixmap(":/icons/images/presence_failed.png"));
+        setData(0, Qt::DecorationRole, themeIcon("dialog-error", "presence_failed.png"));
 		break;
 	case t_presence_state::ST_BASIC_REJECTED:
-        setData(0, Qt::DecorationRole, QPixmap(":/icons/images/presence_rejected.png"));
+        setData(0, Qt::DecorationRole, themeIcon("user-busy", "presence_rejected.png"));
 		break;
 	default:
-        setData(0, Qt::DecorationRole, QPixmap(":/icons/images/presence_unknown.png"));
+        setData(0, Qt::DecorationRole, themeIcon("dialog-question", "presence_unknown.png"));
 		break;
 	}
 }
@@ -73,7 +74,7 @@ void BuddyListViewItem::set_icon(void) {
 	tip += address.toHtmlEscaped().replace(' ', "&nbsp;");
 	
 	if (!buddy->get_may_subscribe_presence()) {
-        setData(0, Qt::DecorationRole, QPixmap(":/icons/images/buddy.png"));
+        setData(0, Qt::DecorationRole, themeIcon("im-user", "buddy.png"));
 	} else {
 		QString failure;
 		t_presence_state::t_basic_state basic_state = buddy->
@@ -168,7 +169,7 @@ void BLViewUserItem::set_icon(void) {
 	switch (presence_epa->get_epa_state()) {
 	case t_presence_epa::EPA_UNPUBLISHED:
 		tip += qApp->translate("BuddyList", "not published");
-        setData(0, Qt::DecorationRole, QPixmap(":/icons/images/penguin-small.png"));
+        setData(0, Qt::DecorationRole, themeIcon("user-identity", "penguin-small.png"));
 		break;
 	case t_presence_epa::EPA_FAILED:
 		tip += qApp->translate("BuddyList", "failed to publish");
@@ -176,7 +177,7 @@ void BLViewUserItem::set_icon(void) {
 		if (!failure.isEmpty()) {
 				tip += QString(" (%1)").arg(failure);
 			}
-        setData(0, Qt::DecorationRole, QPixmap(":/icons/images/presence_failed.png"));
+        setData(0, Qt::DecorationRole, themeIcon("dialog-error", "presence_failed.png"));
 		break;
 	case t_presence_epa::EPA_PUBLISHED:
 		basic_state = presence_epa->get_basic_state();

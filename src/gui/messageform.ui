@@ -61,7 +61,7 @@
                       <string>F10</string>
                     </property>
                     <property name="icon">
-                      <iconset>:/icons/images/kontact_contacts.png</iconset>
+                      <iconset theme="x-office-address-book">:/icons/images/kontact_contacts.png</iconset>
                     </property>
                     <property name="toolTip" stdset="0">
                       <string>Address book</string>
@@ -144,7 +144,7 @@
     </widget>
     <action name="sendFileAction">
       <property name="icon">
-        <iconset>:/icons/images/attach.png</iconset>
+        <iconset theme="mail-attachment">:/icons/images/attach.png</iconset>
       </property>
       <property name="iconText">
         <string>Send file...</string>

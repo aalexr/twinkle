@@ -18,6 +18,7 @@
 */
 
 #include "gui.h"
+#include "themeicon.h"
 #include <QMessageBox>
 #include "sys_settings.h"
 #include "selectnicform.h"
@@ -32,6 +33,8 @@ SelectNicForm::SelectNicForm(QWidget* parent)
     : QDialog(parent)
 {
 	setupUi(this);
+
+	nicIconTextLabel->setPixmap(themePixmap("network-card", "kcmpci.png"));
 
 	init();
 }

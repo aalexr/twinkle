@@ -63,10 +63,7 @@ void TransferForm::init()
 	getAddressForm = 0;
 	
 	// Set toolbutton icons for disabled options.
-	QIcon i;
-    i = addressToolButton->icon();
-    i.addPixmap(QPixmap(":/icons/images/kontact_contacts-disabled.png"), QIcon::Disabled);
-    addressToolButton->setIcon(i);
+	setDisabledIcon(addressToolButton, "kontact_contacts-disabled.png");
 }
 
 void TransferForm::destroy()

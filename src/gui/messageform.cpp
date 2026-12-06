@@ -25,6 +25,7 @@
 #include <kuserprofile.h>
 #else
 #include "utils/mime_database.h"
+#include "themeicon.h"
 //Added by qt3to4:
 #include <QKeyEvent>
 #include <QLabel>
@@ -474,7 +475,7 @@ void MessageForm::showAttachmentPopupMenu(const QUrl &attachment) {
 	
 	attachmentPopupMenu->clear();
 	
-	QIcon saveIcon(QPixmap(":/icons/images/save_as.png"));
+	QIcon saveIcon = themeIcon("document-save-as", "save_as.png");
     attachmentPopupMenu->addAction(saveIcon, "Save as...")->setData(id++);
 	
 #ifdef HAVE_KDE
