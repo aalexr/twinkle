@@ -618,7 +618,7 @@
   <includes>
     <include location="local">sockets/url.h</include>
     <include location="global">list</include>
-    <include location="local">qlineedit.h</include>
+    <include location="global">QLineEdit</include>
     <include location="local">ui_getaddressform.h</include>
     <include location="local">user.h</include>
     <include location="local">phone.h</include>

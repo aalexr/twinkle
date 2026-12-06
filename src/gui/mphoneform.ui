@@ -1843,7 +1843,7 @@
   <include location="local">ui_historyform.h</include>
   <include location="local">ui_selectuserform.h</include>
   <include location="local">ui_selectprofileform.h</include>
-  <include location="local">qevent.h</include>
+  <include location="global">QEvent</include>
   <include location="local">im/msg_session.h</include>
   <include location="local">messageformview.h</include>
   <include location="local">buddylistview.h</include>
