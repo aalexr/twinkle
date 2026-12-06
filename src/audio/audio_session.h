@@ -128,7 +128,8 @@ public:
 	void set_session(t_session *_session);
 
 	// Set outgoing/incoming DTMF dynamic payload types
-	void set_pt_out_dtmf(unsigned short pt);
+	// rate: clock rate of the telephone-event payload type
+	void set_pt_out_dtmf(unsigned short pt, unsigned rate = 8000);
 	void set_pt_in_dtmf(unsigned short pt, unsigned short pt_alt);
 
 	// Send DTMF digit

@@ -13,7 +13,10 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+#include <cctype>
+#include <cstdlib>
 #include <cstring>
+#include <sstream>
 #include "amr_payload.h"
 
 // Speech bits per frame type, from RFC 4867 / 3GPP TS 26.101 and
@@ -315,4 +318,117 @@ int t_amr_mode_control::next_mode(int cmr) {
 	_mode = mode;
 	_since_change = 0;
 	return _mode;
+}
+
+//////////////////////////////////////////
+// SDP format parameters
+//////////////////////////////////////////
+
+static std::string amr_trim_lower(const std::string &s) {
+	std::string r;
+	for (std::string::size_type i = 0; i < s.size(); i++) {
+		unsigned char c = s[i];
+		if (!isspace(c)) r += static_cast<char>(tolower(c));
+	}
+	return r;
+}
+
+t_amr_fmtp amr_parse_fmtp(const std::string &fmtp, bool wideband) {
+	t_amr_fmtp result;
+
+	std::string::size_type start = 0;
+	while (start <= fmtp.size()) {
+		std::string::size_type end = fmtp.find(';', start);
+		if (end == std::string::npos) end = fmtp.size();
+		std::string param = amr_trim_lower(fmtp.substr(start, end - start));
+		start = end + 1;
+
+		std::string::size_type eq = param.find('=');
+		if (eq == std::string::npos) continue;
+		std::string name = param.substr(0, eq);
+		std::string value = param.substr(eq + 1);
+		int ival = atoi(value.c_str());
+
+		if (name == "octet-align") {
+			result.octet_align = (ival == 1);
+		} else if (name == "mode-set") {
+			std::string::size_type p = 0;
+			while (p <= value.size()) {
+				std::string::size_type q = value.find(',', p);
+				if (q == std::string::npos) q = value.size();
+				std::string m = value.substr(p, q - p);
+				p = q + 1;
+				if (m.empty()) continue;
+				int mode = atoi(m.c_str());
+				if (mode >= 0 && mode <= amr_max_mode(wideband)) {
+					result.mode_set |= 1u << mode;
+				}
+			}
+		} else if (name == "mode-change-period") {
+			if (ival > 0) result.mode_change_period = ival;
+		} else if (name == "mode-change-capability") {
+			if (ival > 0) result.mode_change_capability = ival;
+		} else if (name == "mode-change-neighbor") {
+			result.mode_change_neighbor = (ival == 1);
+		} else if (name == "max-red") {
+			if (ival >= 0) result.max_red = ival;
+		} else if (name == "crc" || name == "robust-sorting" ||
+		           name == "interleaving")
+		{
+			if (ival != 0) result.unsupported = true;
+		} else if (name == "channels") {
+			if (ival > 1) result.unsupported = true;
+		}
+	}
+
+	return result;
+}
+
+std::string amr_format_fmtp(const t_amr_fmtp &fmtp, bool wideband) {
+	std::ostringstream s;
+	bool first = true;
+
+	if (fmtp.octet_align) {
+		s << "octet-align=1";
+		first = false;
+	}
+
+	unsigned set = fmtp.mode_set & amr_all_modes(wideband);
+	if (set) {
+		if (!first) s << ';';
+		s << "mode-set=";
+		bool first_mode = true;
+		for (int m = 0; m <= amr_max_mode(wideband); m++) {
+			if (!(set & (1u << m))) continue;
+			if (!first_mode) s << ',';
+			s << m;
+			first_mode = false;
+		}
+		first = false;
+	}
+
+	if (fmtp.mode_change_period) {
+		if (!first) s << ';';
+		s << "mode-change-period=" << fmtp.mode_change_period;
+		first = false;
+	}
+
+	if (fmtp.mode_change_capability) {
+		if (!first) s << ';';
+		s << "mode-change-capability=" << fmtp.mode_change_capability;
+		first = false;
+	}
+
+	if (fmtp.mode_change_neighbor) {
+		if (!first) s << ';';
+		s << "mode-change-neighbor=1";
+		first = false;
+	}
+
+	if (fmtp.max_red >= 0) {
+		if (!first) s << ';';
+		s << "max-red=" << fmtp.max_red;
+	}
+
+	return s.str();
 }

@@ -89,6 +89,11 @@ extern t_phone		*phone;
 #define FLD_G726_32_PAYLOAD_TYPE	"g726_32_payload_type"
 #define FLD_G726_40_PAYLOAD_TYPE	"g726_40_payload_type"
 #define FLD_G726_PACKING		"g726_packing"
+#define FLD_AMR_NB_PAYLOAD_TYPE		"amr_nb_payload_type"
+#define FLD_AMR_WB_PAYLOAD_TYPE		"amr_wb_payload_type"
+#define FLD_AMR_OCTET_ALIGN		"amr_octet_align"
+#define FLD_AMR_NB_MAX_MODE		"amr_nb_max_mode"
+#define FLD_AMR_WB_MAX_MODE		"amr_wb_max_mode"
 #define FLD_DTMF_TRANSPORT		"dtmf_transport"
 #define FLD_DTMF_PAYLOAD_TYPE		"dtmf_payload_type"
 #define FLD_DTMF_DURATION		"dtmf_duration"
@@ -362,9 +367,15 @@ t_user::t_user() {
 	non_resolvable_to_proxy = false;
 	use_registrar = false;
 	registration_time = 3600;
+#ifdef HAVE_AMR
+	codecs.push_back(CODEC_AMR_WB);
+#endif
 #ifdef HAVE_SPEEX
 	codecs.push_back(CODEC_SPEEX_WB);
 	codecs.push_back(CODEC_SPEEX_NB);
+#endif
+#ifdef HAVE_AMR
+	codecs.push_back(CODEC_AMR_NB);
 #endif
 #ifdef HAVE_ILBC
 	codecs.push_back(CODEC_ILBC);
@@ -423,6 +434,11 @@ t_user::t_user() {
 	g726_32_payload_type = 104;
 	g726_40_payload_type = 105;
 	g726_packing = G726_PACK_RFC3551;
+	amr_nb_payload_type = 107;
+	amr_wb_payload_type = 106;
+	amr_octet_align = false;
+	amr_nb_max_mode = 7;
+	amr_wb_max_mode = 8;
 	dtmf_transport = DTMF_AUTO;
 	dtmf_duration = 100;
 	dtmf_pause = 40;
@@ -520,6 +536,11 @@ t_user::t_user(const t_user &u) {
 	g726_32_payload_type = u.g726_32_payload_type;
 	g726_40_payload_type = u.g726_40_payload_type;
 	g726_packing = u.g726_packing;
+	amr_nb_payload_type = u.amr_nb_payload_type;
+	amr_wb_payload_type = u.amr_wb_payload_type;
+	amr_octet_align = u.amr_octet_align;
+	amr_nb_max_mode = u.amr_nb_max_mode;
+	amr_wb_max_mode = u.amr_wb_max_mode;
 	dtmf_transport = u.dtmf_transport;
 	dtmf_payload_type = u.dtmf_payload_type;
 	dtmf_duration = u.dtmf_duration;
@@ -911,6 +932,46 @@ unsigned short t_user::get_ilbc_mode(void) const {
 	unsigned short result;
 	mtx_user.lock();
 	result = ilbc_mode;
+	mtx_user.unlock();
+	return result;
+}
+
+unsigned short t_user::get_amr_nb_payload_type(void) const {
+	unsigned short result;
+	mtx_user.lock();
+	result = amr_nb_payload_type;
+	mtx_user.unlock();
+	return result;
+}
+
+unsigned short t_user::get_amr_wb_payload_type(void) const {
+	unsigned short result;
+	mtx_user.lock();
+	result = amr_wb_payload_type;
+	mtx_user.unlock();
+	return result;
+}
+
+bool t_user::get_amr_octet_align(void) const {
+	bool result;
+	mtx_user.lock();
+	result = amr_octet_align;
+	mtx_user.unlock();
+	return result;
+}
+
+unsigned short t_user::get_amr_nb_max_mode(void) const {
+	unsigned short result;
+	mtx_user.lock();
+	result = amr_nb_max_mode;
+	mtx_user.unlock();
+	return result;
+}
+
+unsigned short t_user::get_amr_wb_max_mode(void) const {
+	unsigned short result;
+	mtx_user.lock();
+	result = amr_wb_max_mode;
 	mtx_user.unlock();
 	return result;
 }
@@ -1704,6 +1765,36 @@ void t_user::set_ilbc_mode(unsigned short mode) {
 	mtx_user.unlock();
 }
 
+void t_user::set_amr_nb_payload_type(unsigned short payload_type) {
+	mtx_user.lock();
+	amr_nb_payload_type = payload_type;
+	mtx_user.unlock();
+}
+
+void t_user::set_amr_wb_payload_type(unsigned short payload_type) {
+	mtx_user.lock();
+	amr_wb_payload_type = payload_type;
+	mtx_user.unlock();
+}
+
+void t_user::set_amr_octet_align(bool b) {
+	mtx_user.lock();
+	amr_octet_align = b;
+	mtx_user.unlock();
+}
+
+void t_user::set_amr_nb_max_mode(unsigned short mode) {
+	mtx_user.lock();
+	amr_nb_max_mode = mode;
+	mtx_user.unlock();
+}
+
+void t_user::set_amr_wb_max_mode(unsigned short mode) {
+	mtx_user.lock();
+	amr_wb_max_mode = mode;
+	mtx_user.unlock();
+}
+
 void t_user::set_g726_16_payload_type(unsigned short payload_type) {
 	mtx_user.lock();
 	g726_16_payload_type = payload_type;
@@ -2281,6 +2372,12 @@ bool t_user::read_config(const string &filename, string &error_msg) {
 				} else if (codec == "g729a") {
 					codecs.push_back(CODEC_G729A);
 #endif
+#ifdef HAVE_AMR
+				} else if (codec == "amr-nb") {
+					codecs.push_back(CODEC_AMR_NB);
+				} else if (codec == "amr-wb") {
+					codecs.push_back(CODEC_AMR_WB);
+#endif
 				} else {
 					msg = "Syntax error in file ";
 					msg += f;
@@ -2471,6 +2568,18 @@ bool t_user::read_config(const string &filename, string &error_msg) {
 			g726_32_payload_type = atoi(value.c_str());
 		} else if (parameter == FLD_G726_40_PAYLOAD_TYPE) {
 			g726_40_payload_type = atoi(value.c_str());
+		} else if (parameter == FLD_AMR_NB_PAYLOAD_TYPE) {
+			amr_nb_payload_type = atoi(value.c_str());
+		} else if (parameter == FLD_AMR_WB_PAYLOAD_TYPE) {
+			amr_wb_payload_type = atoi(value.c_str());
+		} else if (parameter == FLD_AMR_OCTET_ALIGN) {
+			amr_octet_align = yesno2bool(value);
+		} else if (parameter == FLD_AMR_NB_MAX_MODE) {
+			amr_nb_max_mode = atoi(value.c_str());
+			if (amr_nb_max_mode > 7) amr_nb_max_mode = 7;
+		} else if (parameter == FLD_AMR_WB_MAX_MODE) {
+			amr_wb_max_mode = atoi(value.c_str());
+			if (amr_wb_max_mode > 8) amr_wb_max_mode = 8;
 		} else if (parameter == FLD_G726_PACKING) {
 			g726_packing = str2g726_packing(value);
 		} else if (parameter == FLD_DTMF_TRANSPORT) {
@@ -2706,6 +2815,12 @@ bool t_user::write_config(const string &filename, string &error_msg) {
 		case CODEC_G729A:
 			config << "g729a";
 			break;
+		case CODEC_AMR_NB:
+			config << "amr-nb";
+			break;
+		case CODEC_AMR_WB:
+			config << "amr-wb";
+			break;
 		default:
 			assert(false);
 		}
@@ -2737,6 +2852,11 @@ bool t_user::write_config(const string &filename, string &error_msg) {
 	config << FLD_G726_32_PAYLOAD_TYPE << '=' << g726_32_payload_type << endl;
 	config << FLD_G726_40_PAYLOAD_TYPE << '=' << g726_40_payload_type << endl;
 	config << FLD_G726_PACKING << '=' << g726_packing2str(g726_packing) << endl;
+	config << FLD_AMR_NB_PAYLOAD_TYPE << '=' << amr_nb_payload_type << endl;
+	config << FLD_AMR_WB_PAYLOAD_TYPE << '=' << amr_wb_payload_type << endl;
+	config << FLD_AMR_OCTET_ALIGN << '=' << bool2yesno(amr_octet_align) << endl;
+	config << FLD_AMR_NB_MAX_MODE << '=' << amr_nb_max_mode << endl;
+	config << FLD_AMR_WB_MAX_MODE << '=' << amr_wb_max_mode << endl;
 	config << FLD_DTMF_TRANSPORT << '=' << dtmf_transport2str(dtmf_transport) << endl;
 	config << FLD_DTMF_PAYLOAD_TYPE << '=' << dtmf_payload_type << endl;
 	config << FLD_DTMF_DURATION << '=' << dtmf_duration << endl;

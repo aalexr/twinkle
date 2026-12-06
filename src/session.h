@@ -30,6 +30,7 @@
 #include "parser/sip_message.h"
 #include "audio/audio_codecs.h"
 #include "audio/audio_session.h"
+#include "audio/amr_payload.h"
 
 // Forward declarations
 class t_dialog;
@@ -71,9 +72,33 @@ private:
 	map<unsigned short, t_audio_codec>	recv_payload2ac;
 	map<unsigned short, t_audio_codec>	send_payload2ac;
 	
+	// Telephone-event payload types offered by the far end, per
+	// clock rate.
+	map<unsigned, unsigned short>		send_dtmf_pt_by_rate;
+
+	// Payload type for receiving telephone-event/16000, offered next to
+	// the 8000 one when a codec with a 16 kHz RTP clock is offered
+	// (RFC 4733 2.1: events use the clock of the audio stream).
+	// 0 if not available.
+	unsigned short		recv_dtmf_pt16;
+
+	// AMR format parameters to put in the SDP answer
+	t_amr_fmtp		amr_answer_fmtp;
+
 	// Set the list of received codecs from the SDP.
 	// Create the send_ac2paylaod and send_payload2ac mappings.
 	void set_recvd_codecs(t_sdp *sdp);
+
+	// Pick the telephone-event payload type matching the RTP clock of
+	// use_codec. Updates send_dtmf_pt and dtmf_rate.
+	void select_dtmf_payload(void);
+
+	// Our AMR format parameters for an offer
+	t_amr_fmtp local_amr_fmtp(t_audio_codec codec) const;
+
+	// Negotiate AMR parameters from the far end's fmtp of use_codec.
+	// is_offer: the far end's SDP is an offer (we create the answer).
+	void negotiate_amr(t_sdp *sdp, bool is_offer);
 	
 	// Returns if this session is part of a 3-way conference
 	bool is_3way(void) const;
@@ -110,6 +135,8 @@ public:
 	bool			sent_offer;	// offer sent?
 	unsigned short		recv_dtmf_pt;	// payload type for DTMF receiving
 	unsigned short		send_dtmf_pt;	// payload type for DTMF sending
+	unsigned		dtmf_rate;	// clock rate of send_dtmf_pt
+	t_amr_params		amr_params;	// negotiated AMR parameters
 	t_sdp			recvd_sdp_offer;
 
 	t_session(t_dialog *_dialog, string _receive_host,

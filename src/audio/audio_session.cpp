@@ -473,8 +473,8 @@ void t_audio_session::run(void) {
 	}
 }
 
-void t_audio_session::set_pt_out_dtmf(unsigned short pt) {
-	if (audio_rx) audio_rx->set_pt_telephone_event(pt);
+void t_audio_session::set_pt_out_dtmf(unsigned short pt, unsigned rate) {
+	if (audio_rx) audio_rx->set_pt_telephone_event(pt, rate);
 }
 
 void t_audio_session::set_pt_in_dtmf(unsigned short pt, unsigned short pt_alt) {

@@ -216,8 +216,10 @@ bool t_audio_rx::get_dtmf_event(void) {
 	} else {
 		// The telephone events may have a different sampling rate than
 		// the audio codec. Change nsamples accordingly.
-		nsamples = audio_sample_rate_rtp(CODEC_TELEPHONE_EVENT)/1000 *
-				audio_encoder->get_ptime();
+		// The rate is the one negotiated for the telephone-event
+		// payload type: 8000, or 16000 for codecs with a 16 kHz RTP
+		// clock such as AMR-WB (RFC 4733 2.1).
+		nsamples = dtmf_rate/1000 * audio_encoder->get_ptime();
 		
 		dtmf_player = new t_rtp_event_dtmf_player(this, audio_encoder, user_config,
 				dtmf_event.dtmf_tone, timestamp, nsamples);
@@ -283,6 +285,7 @@ t_audio_rx::t_audio_rx(t_audio_session *_audio_session,
 	use_nat_keepalive = phone->use_nat_keepalive(user_config);
 
 	pt_telephone_event = -1;
+	dtmf_rate = 8000;
 	
 	// Create audio encoder
 	switch (_codec) {
@@ -676,8 +679,9 @@ void t_audio_rx::run(void) {
 	is_running = false;
 }
 
-void t_audio_rx::set_pt_telephone_event(int pt) {
+void t_audio_rx::set_pt_telephone_event(int pt, unsigned rate) {
 	pt_telephone_event = pt;
+	dtmf_rate = rate;
 }
 
 void t_audio_rx::push_dtmf(char digit, bool inband) {

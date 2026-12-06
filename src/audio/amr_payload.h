@@ -32,6 +32,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 
 // Samples per 20 ms frame
 #define AMR_NB_FRAME_SAMPLES	160
@@ -116,6 +117,38 @@ struct t_amr_params {
 		max_mode(-1)
 	{}
 };
+
+// AMR format parameters of an SDP fmtp attribute (RFC 4867 section 8.1)
+struct t_amr_fmtp {
+	bool		octet_align;
+	unsigned	mode_set;		// bit mask, 0 = not present
+	unsigned	mode_change_period;	// 0 = not present
+	unsigned	mode_change_capability;	// 0 = not present
+	bool		mode_change_neighbor;
+	int		max_red;		// -1 = not present
+	// Set if the parameters ask for something we do not support:
+	// CRC, robust sorting, interleaving or more than one channel.
+	bool		unsupported;
+
+	t_amr_fmtp() :
+		octet_align(false),
+		mode_set(0),
+		mode_change_period(0),
+		mode_change_capability(0),
+		mode_change_neighbor(false),
+		max_red(-1),
+		unsupported(false)
+	{}
+};
+
+// Parse the format parameters of an AMR or AMR-WB fmtp attribute, e.g.
+// "mode-set=0,1,2; mode-change-period=2; octet-align=1".
+// Parameter names are case-insensitive and white space is ignored.
+t_amr_fmtp amr_parse_fmtp(const std::string &fmtp, bool wideband);
+
+// Format parameters as "name=value;name=value". Returns an empty string
+// if there are none.
+std::string amr_format_fmtp(const t_amr_fmtp &fmtp, bool wideband);
 
 // Codec mode request received from the far end, passed from the
 // decoder (playback thread) to the encoder (recording thread) of the
