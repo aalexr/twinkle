@@ -4,7 +4,6 @@ project(twinkle)
 
 set(PRODUCT_VERSION "1.11.0-devel")
 set(PRODUCT_DATE    "February 18, 2022")
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
 # Add -DDEBUG for non-release builds, or uCommon will unilaterally define NDEBUG
 # (https://lists.gnu.org/archive/html/bug-commoncpp/2019-12/msg00000.html)
 set_directory_properties(PROPERTIES
@@ -12,14 +11,27 @@ set_directory_properties(PROPERTIES
 
 include(CMakeDependentOption)
 
+# Qt 6 requires C++17; everything else only needs C++11
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 OPTION(WITH_ZRTP		"Enable ZRTP encrypted calls" OFF)
 OPTION(WITH_SPEEX		"Enable the Speex codec" OFF)
 OPTION(WITH_ILBC		"Enable the iLBC codec" OFF)
 OPTION(WITH_ALSA		"Enable ALSA support" ON)
-CMAKE_DEPENDENT_OPTION(WITH_DIAMONDCARD	"Enable Diamondcard integration" ON "WITH_QT5" OFF)
-OPTION(WITH_QT5			"Enable Qt 5 GUI" ON)
-CMAKE_DEPENDENT_OPTION(WITH_DBUS "Enable use of QtDBus (GUI only)" ON "WITH_QT5" OFF)
-CMAKE_DEPENDENT_OPTION(WITH_AKONADI "Enable Akonadi support" OFF WITH_QT5 OFF)
+OPTION(WITH_QT			"Enable Qt GUI" ON)
+set(QT_MAJOR_VERSION 6 CACHE STRING "Qt major version to build the GUI with (5 or 6)")
+# Backwards compatibility with the old WITH_QT5 option
+if (DEFINED WITH_QT5)
+	message(DEPRECATION "WITH_QT5 is deprecated; use WITH_QT and QT_MAJOR_VERSION instead")
+	set(WITH_QT ${WITH_QT5})
+	if (WITH_QT5)
+		set(QT_MAJOR_VERSION 5)
+	endif ()
+endif ()
+CMAKE_DEPENDENT_OPTION(WITH_DIAMONDCARD	"Enable Diamondcard integration" ON "WITH_QT" OFF)
+CMAKE_DEPENDENT_OPTION(WITH_DBUS "Enable use of QtDBus (GUI only)" ON "WITH_QT" OFF)
+CMAKE_DEPENDENT_OPTION(WITH_AKONADI "Enable Akonadi support" OFF WITH_QT OFF)
 OPTION(WITH_G729		"Enable G.729A support" OFF)
 OPTION(WITH_GSM			"Use external GSM library" OFF)
 OPTION(WITH_AMR			"Enable AMR-NB and AMR-WB codecs" OFF)
@@ -78,13 +90,26 @@ include_directories(
 	${CCRTP_INCLUDE_DIR}
 )
 
-if (WITH_QT5)
-	find_package(Qt5Widgets REQUIRED)
-	find_package(Qt5LinguistTools REQUIRED)
-	find_package(Qt5Quick REQUIRED)
-	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS} ${Qt5Quick_EXECUTABLE_COMPILE_FLAGS}")
-	include_directories(${Qt5Widgets_INCLUDES} ${Qt5Quick_INCLUDES})
-	add_definitions(${Qt5Widgets_DEFINITIONS} ${Qt5Quick_DEFINITIONS})
+if (WITH_QT)
+	if (NOT QT_MAJOR_VERSION MATCHES "^[56]$")
+		message(FATAL_ERROR "QT_MAJOR_VERSION must be 5 or 6, not '${QT_MAJOR_VERSION}'")
+	endif ()
+
+	set(QT_COMPONENTS Widgets Quick LinguistTools)
+	if (WITH_DBUS)
+		list(APPEND QT_COMPONENTS DBus)
+		set(HAVE_DBUS TRUE)
+	endif (WITH_DBUS)
+
+	if (QT_MAJOR_VERSION EQUAL 6)
+		set(CMAKE_CXX_STANDARD 17)
+		find_package(Qt6 6.2 REQUIRED COMPONENTS ${QT_COMPONENTS})
+	else ()
+		set(CMAKE_CXX_STANDARD 11)
+		# 5.15 is the first release with version-less targets and commands
+		find_package(Qt5 5.15 REQUIRED COMPONENTS ${QT_COMPONENTS})
+	endif ()
+	message(STATUS "Qt ${Qt${QT_MAJOR_VERSION}_VERSION} OK")
 
 	# Qt requires PIC, and while its CMake package will make sure to enable
 	# it for src/gui, we need to do so for libtwinkle as well, since both
@@ -93,20 +118,22 @@ if (WITH_QT5)
 	# in twinkle-console will not likely be noticed by anyone.  :-)
 	set(CMAKE_POSITION_INDEPENDENT_CODE TRUE)
 
-	if (WITH_DBUS)
-		find_package(Qt5DBus REQUIRED)
-		set(HAVE_DBUS TRUE)
-		include_directories(${Qt5DBus_INCLUDES})
-	endif (WITH_DBUS)
-
 	if (WITH_AKONADI)
-		find_package(KF5Akonadi REQUIRED)
-		find_package(KF5Contacts REQUIRED)
+		if (QT_MAJOR_VERSION EQUAL 6)
+			find_package(KPim6Akonadi REQUIRED)
+			find_package(KF6Contacts REQUIRED)
+			set(AKONADI_LIBS KPim6::AkonadiCore KPim6::AkonadiWidgets KF6::Contacts)
+		else ()
+			find_package(KF5Akonadi REQUIRED)
+			find_package(KF5Contacts REQUIRED)
+			set(AKONADI_LIBS KF5::AkonadiCore KF5::AkonadiWidgets KF5::Contacts)
+		endif ()
 		message(STATUS "Akonadi OK")
 		set(HAVE_AKONADI TRUE)
-		include_directories(${KF5Akonadi_INCLUDES} ${KF5Contacts_INCLUDES})
 	endif (WITH_AKONADI)
-endif (WITH_QT5)
+else (WITH_QT)
+	set(CMAKE_CXX_STANDARD 11)
+endif (WITH_QT)
 
 if (WITH_ALSA)
 	find_package(ALSA)

@@ -5,7 +5,7 @@ on: [push, pull_request]
 env:
   # CMake flags used for default builds -- can be overridden by matrix.flags
   FLAGS: >
-    -DWITH_QT5=ON
+    -DWITH_QT=ON
     -DWITH_AKONADI=OFF
     -DWITH_ALSA=ON
     -DWITH_DIAMONDCARD=ON
@@ -33,8 +33,11 @@ env:
     libgsm1-dev
     libspeex-dev
     libspeexdsp-dev
-    qtdeclarative5-dev
-    qttools5-dev
+    qt6-base-dev
+    qt6-declarative-dev
+    qt6-tools-dev
+    qt6-tools-dev-tools
+    qt6-l10n-tools
 
 jobs:
   build:
@@ -76,10 +79,30 @@ jobs:
           - clang: 22
             os: ubuntu-26.04
 
+          # Test building the GUI with Qt 5
+          - descr: 'w/ Qt 5'
+            flags: >
+              -DWITH_QT=ON
+              -DQT_MAJOR_VERSION=5
+              -DWITH_AKONADI=OFF
+              -DWITH_ALSA=ON
+              -DWITH_DIAMONDCARD=ON
+              -DWITH_GSM=ON
+              -DWITH_SPEEX=ON
+              -DWITH_ZRTP=OFF
+            packages: >
+              gettext
+              libasound2-dev
+              libgsm1-dev
+              libspeex-dev
+              libspeexdsp-dev
+              qtdeclarative5-dev
+              qttools5-dev
+
           # Test with all options disabled
           - descr: 'All options disabled'
             flags: >
-              -DWITH_QT5=OFF
+              -DWITH_QT=OFF
               -DWITH_ALSA=OFF
               -DWITH_GSM=OFF
               -DWITH_SPEEX=OFF
@@ -91,7 +114,8 @@ jobs:
           # Test with Akonadi enabled
           - descr: 'w/ Akonadi'
             flags: >
-              -DWITH_QT5=ON
+              -DWITH_QT=ON
+              -DQT_MAJOR_VERSION=5
               -DWITH_AKONADI=ON
               -DWITH_ALSA=OFF
               -DWITH_GSM=OFF
@@ -109,7 +133,7 @@ jobs:
           - descr: 'w/ bcg729'
             bcg729-branch: 'master'
             flags: >
-              -DWITH_QT5=OFF
+              -DWITH_QT=OFF
               -DWITH_ALSA=OFF
               -DWITH_G729=ON
             packages: ' '  # true-but-empty value
@@ -120,7 +144,7 @@ jobs:
             # (bcg729 1.0.1 used Autotools instead of CMake)
             bcg729-autotools: true
             flags: >
-              -DWITH_QT5=OFF
+              -DWITH_QT=OFF
               -DWITH_ALSA=OFF
               -DWITH_G729=ON
             packages: >

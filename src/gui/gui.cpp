@@ -68,7 +68,11 @@
 #include "qsize.h"
 #include "qsizepolicy.h"
 #include "qstring.h"
-#include "qtextcodec.h"
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QStringDecoder>
+#else
+#include <QTextCodec>
+#endif
 #include "qtooltip.h"
 #include <QSettings>
 
@@ -2714,10 +2718,18 @@ bool t_gui::do_cb_message_request(t_user *user_config, t_request *r) {
 		string charset = r->hdr_content_type.media.charset;
 		if (!charset.empty() && cmp_nocase(charset, "utf-8") != 0) {
 			// Try to decode the text
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+			QStringDecoder decoder(charset.c_str());
+			if (decoder.isValid()) {
+				QString decoded = decoder(QByteArrayView(text.data(), text.size()));
+				text = decoded.toStdString();
+			} else {
+#else
 			QTextCodec *c = QTextCodec::codecForName(charset.c_str());
 			if (c) {
-                text = c->toUnicode(text.c_str()).toStdString();
+				text = c->toUnicode(text.c_str()).toStdString();
 			} else {
+#endif
 				log_file->write_header(
 						"t_gui::cb_message_request",
 						LOG_NORMAL, LOG_WARNING);

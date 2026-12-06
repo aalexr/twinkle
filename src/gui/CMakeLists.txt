@@ -45,20 +45,28 @@ set (twinkle_lang_SRC
 	lang/twinkle_sv.ts
 )
 
-qt5_wrap_ui(
+# The .ui files connect signals to slots that only exist in the subclasses
+# implementing each form, so the type-checked connections that Qt 6's uic
+# generates by default would not compile.
+if (QT_MAJOR_VERSION EQUAL 6)
+	set(twinkle_uic_OPTIONS OPTIONS --connections string)
+endif ()
+
+qt_wrap_ui(
 	twinkle_UIS
 	${twinkle_ui_SRC}
+	${twinkle_uic_OPTIONS}
 )
 
-qt5_add_resources(twinkle_QRC icons.qrc qml/qml.qrc)
+qt_add_resources(twinkle_QRC icons.qrc qml/qml.qrc)
 
-qt5_add_translation(twinkle_LANG
+qt_add_translation(twinkle_LANG
 	${twinkle_lang_SRC}
 )
 
-set(qt_LIBS Qt5::Widgets Qt5::Quick)
+set(qt_LIBS Qt::Widgets Qt::Quick)
 if (WITH_DBUS)
-	list(APPEND qt_LIBS Qt5::DBus)
+	list(APPEND qt_LIBS Qt::DBus)
 endif (WITH_DBUS)
 
 set(CMAKE_AUTOMOC ON)
@@ -112,10 +120,7 @@ if (WITH_DBUS)
 		idlesession_inhibitor.cpp)
 endif (WITH_DBUS)
 if (WITH_AKONADI)
-	list(APPEND qt_LIBS
-		KF5::AkonadiCore
-		KF5::AkonadiWidgets
-		KF5::Contacts)
+	list(APPEND qt_LIBS ${AKONADI_LIBS})
 	list(APPEND TWINKLE_GUI-SRCS
 		akonadiaddressbook.cpp
 		kcontactstablemodel.cpp)

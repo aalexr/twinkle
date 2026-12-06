@@ -98,7 +98,7 @@ void WizardForm::initProviders()
 			// Skip comment
 			if (entry[0] == '#') continue;
 			
-            QStringList l = entry.split(";", QString::KeepEmptyParts);
+            QStringList l = entry.split(";", Qt::KeepEmptyParts);
 			
 			// Skip invalid lines
 			if (l.size() != 4) continue;

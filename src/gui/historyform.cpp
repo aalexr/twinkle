@@ -127,7 +127,7 @@ void HistoryForm::loadHistory()
     std::list<t_call_record> history;
 
     call_history->get_history(history);
-    m_history = QList<t_call_record>::fromStdList(history);
+    m_history = QList<t_call_record>(history.begin(), history.end());
 
     for (int x = 0; x < m_history.size(); x++) {
         const t_call_record* cr = &m_history[x];
@@ -177,7 +177,7 @@ void HistoryForm::loadHistory()
             {
                 case HISTCOL_TIMESTAMP:
                 {
-                    m_model->setData(index, QDateTime::fromTime_t(cr->time_start));
+                    m_model->setData(index, QDateTime::fromSecsSinceEpoch(cr->time_start));
                     break;
                 }
                 case HISTCOL_DIRECTION:
